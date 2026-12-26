@@ -124,8 +124,9 @@ function visitWatch(post, { words: kept = 'all' } = {}) {
   }
   /* What an answer looks like as it comes: the window is drawn each time words are added in the three minutes after a click or the Enter key.
      These have their own number, since a visitor who looked around first had used up the others before asking (26 December 2026). */
-  const ask = (e) => { if (e.isTrusted && (e.type === 'click' || e.key === 'Enter')) asked = Date.now(); };
-  ['click', 'keydown'].forEach((s) => window.addEventListener(s, ask, { capture: true, passive: true }));
+  // The box keeps the keys pressed in it to itself, and says when something was asked.
+  const ask = (e) => { if (e.type === 'wikiware-asked' || (e.isTrusted && (e.type === 'click' || e.key === 'Enter'))) asked = Date.now(); };
+  ['click', 'keydown', 'wikiware-asked'].forEach((s) => window.addEventListener(s, ask, { capture: true, passive: true }));
   new MutationObserver((all) => {
     if (coming || arrivals >= MOST_ARRIVALS || Date.now() - asked > 180_000) return;
     if (!all.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && !/^(script|style)$/.test(n.localName) && n.textContent.trim().length >= 12))) return;

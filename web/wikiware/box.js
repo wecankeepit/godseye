@@ -17,6 +17,7 @@
  *     room: 'page',                    // 'page': the page gets that much space at its end. 'site': the site leaves it itself (below)
  *     answers: 'page',                 // where they stand: 'page', at its end; a selector, at the end of that part; 'box', above the field
  *     attach: true,                    // optional: the paperclip, for files of text. They reach `ask` as [{ name, text }]
+ *     mark: true,                      // optional: room beside the row for the question mark of the site's story, at 'wikiware-box .spot'
  *     suggestions: ['...'],            // optional: a few first things to ask, until something was asked
  *     own: { take, wear },             // optional: a site's own kinds of change, such as words or order (below)
  *     promptBox: 'textarea',           // optional: the page's own prompt box
@@ -58,6 +59,8 @@ const STYLE = `
   .line,.open{max-width:700px;margin:0 auto}
   .line{display:flex;align-items:center;gap:6px}
   slot{flex:none;display:block}
+  slot.mark{width:26px}
+  ::slotted(.spot){display:block!important;width:2px;height:20px;color:var(--ink)}
   button{color:inherit;cursor:pointer;background:none;border:0;padding:0;font-size:inherit;line-height:inherit}
   button:disabled{opacity:.45;cursor:default}
   button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -79,10 +82,10 @@ const STYLE = `
   textarea::placeholder{color:var(--soft);opacity:1}
   .tools{display:flex;align-items:center;gap:4px;margin-top:2px;flex-wrap:wrap}
   .tools>button{height:36px;min-width:36px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--soft);font-size:14px}
-  .tools>button:hover:not(:disabled),.point.on{color:var(--ink);background:var(--edge)}
+  .tools>button:hover:not(:disabled),.point.on{color:var(--ink);background:var(--tint)}
   .point{padding:0 11px 0 9px}
   .files{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
-  .files button{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:3px 8px;background:var(--edge);font-size:12.5px}
+  .files button{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:3px 8px;background:var(--tint);font-size:12.5px}
   .tools>.go,.tools>.go:hover:not(:disabled){background:var(--ink);color:var(--bg)}
   .foot{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:4px;color:var(--soft);font-size:12.5px}
   .foot p{margin:0}
@@ -105,10 +108,10 @@ const SAID = `
   :host(.boxed) .bar{border:0;margin-top:-6px}
   :host(.boxed) .talk{max-height:min(38vh,340px);overflow:auto;overscroll-behavior:contain;margin-bottom:6px}
   .talk>div{margin:0 0 8px;overflow-wrap:anywhere}
-  .you{margin-left:auto!important;width:fit-content;max-width:88%;padding:5px 11px;border-radius:12px;background:var(--edge);white-space:pre-wrap}
+  .you{margin-left:auto!important;width:fit-content;max-width:88%;padding:5px 11px;border-radius:12px;background:var(--tint);white-space:pre-wrap}
   .off{opacity:.6}
   .talk p,.talk ul,.talk ol,.talk pre{margin:0 0 6px}.talk ul,.talk ol{padding-left:20px}
-  .talk pre{overflow:auto;padding:8px;border-radius:8px;background:var(--edge);font:12.5px/1.4 ui-monospace,monospace}
+  .talk pre{overflow:auto;padding:8px;border-radius:8px;background:var(--tint);font:12.5px/1.4 ui-monospace,monospace}
   code{font-family:ui-monospace,monospace;font-size:.92em}
   a{color:inherit}
 `;
@@ -151,7 +154,7 @@ function rich(text) {
 }
 
 function mount(options) {
-  const { name, site = location.hostname.replace(/^www\./, ''), ask, protect = [], room = 'page', answers = room === 'site' ? 'box' : 'page', attach = false, suggestions = [], own = null, promptBox, looksLikeWish, note, words = 'controls', closed = '',
+  const { name, site = location.hostname.replace(/^www\./, ''), ask, protect = [], room = 'page', answers = room === 'site' ? 'box' : 'page', attach = false, mark = false, suggestions = [], own = null, promptBox, looksLikeWish, note, words = 'controls', closed = '',
     prompt = `Ask anything, provide feedback, and/or improve ${site} now by sharing your thoughts`, account = null, onEvent = () => {} } = options;
   const key = `wikiware:${name}`;
   const read = (store, at) => { try { return JSON.parse(store.getItem(at)) || {}; } catch { return {}; } };
@@ -174,7 +177,7 @@ function mount(options) {
     <section class="box" aria-label="Ask or change this site">
       <button class="bubble" type="button" hidden>${BUBBLE}</button>
       <div class="line above" hidden></div>
-      <div class="line"><button class="row" type="button" aria-expanded="false"><span></span>${UP}</button><slot></slot></div>
+      <div class="line"><button class="row" type="button" aria-expanded="false"><span></span>${UP}</button><slot${mark ? ' class="mark"' : ''}></slot></div>
       <div class="open" hidden>
         <div class="chips"></div>
         <form><textarea id="wish" maxlength="4000"></textarea>
@@ -202,19 +205,36 @@ function mount(options) {
   document.head.append(paint);
   document.documentElement.append(host);
   const html = document.documentElement;
-  let busy = false, news = '', offering = false, inView = false;
+  let theme = 'light', busy = false, news = '', offering = false, inView = false;
   let folded = read(sessionStorage, key).folded === true;
 
+  // ---- Keys -------------------------------------------------------------
+  // Outside, a key pressed in here seems to be meant for the page: its target is the box, not a field of text. A page with
+  // keyboard shortcuts of its own would take it. So the page doesn't get it, and the field gets a copy that stays inside.
+  const inside = (e) => {
+    const at = e.composedPath()[0], within = at instanceof Node && [host.shadowRoot, seat.shadowRoot].includes(at.getRootNode());
+    if (!within || !e.isTrusted) return;
+    e.stopImmediatePropagation();
+    const copy = new KeyboardEvent(e.type, { key: e.key, code: e.code, location: e.location, repeat: e.repeat, isComposing: e.isComposing,
+      ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey, bubbles: true, cancelable: true, composed: false });
+    if (!at.dispatchEvent(copy)) e.preventDefault();
+  };
+  for (const type of ['keydown', 'keypress', 'keyup']) addEventListener(type, inside, true);
+
   // ---- How it sits in the page ------------------------------------------
-  /** The page's own ground and letters, so that the box looks like a part of it. Read again when the page changes. */
+  /** The page's own ground and letters, so that the box looks like a part of it. Read again when the page changes.
+   *  A browser that darkens light pages by itself leaves out a page that says it has a dark look of its own. The box goes with the page. */
   function dress() {
     const solid = (el) => { const c = inkOf(getComputedStyle(el).backgroundColor); return c && c[3] > 200 ? c : null; };
     // What can be seen: the topmost part that fills the window, else the page's own background.
     const filling = document.elementsFromPoint(2, innerHeight / 3).filter((el) => { const r = el.getBoundingClientRect(); return el !== host && r.width > innerWidth * 0.9 && r.height > innerHeight * 0.6; });
     const bg = [...filling, document.body, html].reduce((found, el) => found || solid(el), null) || (getComputedStyle(html).colorScheme === 'dark' ? [18, 18, 18] : [255, 255, 255]);
     const dark = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2] < 128, ink = dark ? 240 : 17;
+    theme = dark ? 'dark' : 'light';
+    const own = getComputedStyle(html).colorScheme, said = (own === 'normal' && document.querySelector('meta[name="color-scheme"]')?.content) || own;
+    const exempt = /only/.test(said) || (/dark/.test(said) && matchMedia('(prefers-color-scheme: dark)').matches);
     const mix = (part) => `rgb(${bg.slice(0, 3).map((c) => Math.round(c + (ink - c) * part)).join(',')})`;
-    const now = { '--bg': mix(0.03), '--ink': mix(1), '--soft': mix(0.72), '--edge': mix(0.16), 'color-scheme': dark ? 'dark' : 'light', 'font-family': getComputedStyle(document.body).fontFamily };
+    const now = { '--bg': mix(0.03), '--ink': mix(1), '--soft': mix(0.72), '--edge': mix(0.16), '--tint': mix(0.08), 'color-scheme': `${exempt ? 'only ' : ''}${dark ? 'dark' : 'light'}`, 'font-family': getComputedStyle(document.body).fontFamily };
     for (const [prop, value] of Object.entries(now)) for (const el of [host, seat]) if (el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value, 'important');
   }
   /** Puts the answers where they belong, also again after a page drew itself anew. */
@@ -259,19 +279,19 @@ function mount(options) {
     const v = window.visualViewport, up = v && v.scale === 1 ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0;
     if (host.style.bottom !== `${up}px`) host.style.setProperty('bottom', `${up}px`, 'important');
     // In a low window the open box lies over the page: moving everything up would leave nothing of it.
-    const tall = box.hidden || innerHeight >= LOW ? host.offsetHeight : given;
+    // While someone points, nothing may move under the pointer.
+    const tall = aim.hidden && (box.hidden || innerHeight >= LOW) ? host.offsetHeight : given;
     if (tall !== given && tall > 0) {
       given = tall;
       html.style.setProperty('--wikiware-room', `${tall}px`);
       if (room === 'page') html.style.setProperty('padding-bottom', `${tall}px`, 'important');
     }
-    if (target) frameOn(target);
   }
   const look = () => { recheck(); dress(); sit(); place(); };
   let timer;
   const soon = () => { clearTimeout(timer); timer = setTimeout(look, 160); };
   addEventListener('resize', soon);
-  addEventListener('scroll', () => { if (target) frameOn(target); soon(); }, { capture: true, passive: true });
+  addEventListener('scroll', soon, { capture: true, passive: true });
   window.visualViewport?.addEventListener('resize', place);
   window.visualViewport?.addEventListener('scroll', place);
   new ResizeObserver(place).observe(host);
@@ -353,7 +373,7 @@ function mount(options) {
   }
   row.addEventListener('click', () => { if (!offering) open(); });
   $('.fold').addEventListener('click', () => close());
-  $('.box').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !box.hidden) close(); });
+  $('.box').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key !== 'Escape') return; if (stopPointing) stopPointing(); else if (!box.hidden) close(); });
   const grow = () => { wish.style.height = '52px'; wish.style.height = `${Math.min(132, Math.max(52, wish.scrollHeight))}px`; go.disabled = busy || !wish.value.trim(); };
   wish.addEventListener('input', grow);
   wish.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } });
@@ -400,16 +420,17 @@ function mount(options) {
   }
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const text = wish.value.trim(), sent = files, at = describe();
+    const text = wish.value.trim(), sent = files, at = describe(), reading = inView;
     if (!text || busy) return;
     let asked = null;
     const before = talk.filter((m) => !m.off).map(({ role, content }) => ({ role, content }));
     talk.push({ role: 'user', content: text });
     busy = true; wish.value = ''; files = []; drawFiles(); grow(); drawTalk(); tell('Working on it…'); drawAccount();
     if (matchMedia('(pointer: fine)').matches) wish.focus({ preventScroll: true });   // the button that sent it may be gone
+    host.dispatchEvent(new Event('wikiware-asked', { bubbles: true }));   // for the record of the visit (visit.js)
     onEvent('wished', { wish: text });
     try {
-      const answer = await ask({ wish: text, page: outline({ host, words, closed }), target: at, css: state.changes.map((c) => c.css).join('\n'), changes: state.changes, files: sent,
+      const answer = await ask({ wish: text, page: outline({ host, words, closed, theme }), target: at, css: state.changes.map((c) => c.css).join('\n'), changes: state.changes, files: sent,
         messages: [...before, { role: 'user', content: text }].slice(-7) });
       const [said, changed] = apply(text, answer);
       Object.assign(talk[talk.length - 1], changed ? { change: true } : {});
@@ -432,8 +453,9 @@ function mount(options) {
     // Beside the field too, where the answers can be out of sight.
     const answer = talk[talk.length - 1];
     if (!busy && asked !== null && answer?.role === 'assistant') tell(asked && !folded ? '' : hintIn(answer.content));
-    // A question's answer is what the visitor waits for. A change is looked at on the page, so nothing moves.
-    if (asked && !folded) showAnswers();
+    // A question's answer is what the visitor waits for. A change is looked at on the page, so nothing moves, unless the
+    // conversation was being read: then its end stays in view.
+    if ((asked || (asked === false && reading)) && !folded) showAnswers();
   });
   // A wish that was taken back stays to be read but is no longer part of what is asked: a small model does it again, also when told not to.
   const forget = (all) => { const at = talk.map((m) => !!m.change && !m.off && m.role === 'user').lastIndexOf(true); talk.forEach((m, i) => { if (m.change && (all || (at >= 0 && i >= at))) m.off = true; }); };
@@ -453,23 +475,29 @@ function mount(options) {
   // ---- Pointing at a part of the page -----------------------------------
   let target = null, stopPointing = null;
   const frame = $('.frame'), pointer = $('.point');
+  let framed = '';
   const frameOn = (el) => {
-    frame.hidden = !el;
+    frame.hidden = !el?.getClientRects().length;
     if (!el) return;
     const r = el.getBoundingClientRect();
     // Fixed inside a fixed box: counted from the window all the same.
-    frame.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    const at = `left: ${r.left}px; top: ${r.top}px; width: ${r.width}px; height: ${r.height}px;`;
+    if (at !== framed) frame.style.cssText = framed = at;
   };
+  // The page may move its parts for many reasons, some with a transition: the frame goes along until the part is let go.
+  let following = 0;
+  const follow = () => { cancelAnimationFrame(following); if (!target) return; frameOn(target); following = requestAnimationFrame(follow); };
   function aimAt(el) {
     target = el;
     frameOn(el);
+    if (el) requestAnimationFrame(follow);
     $('.point span').textContent = el ? 'Not this' : 'Point at it';
     pointer.classList.toggle('on', !!el);
   }
   const describe = () => {
     if (!target || !target.isConnected) return '';
     const up = [];
-    for (let el = target; el && el !== document.body && up.length < 6; el = el.parentElement) up.push(lineOf(el, words));
+    for (let el = target; el && el !== document.body && up.length < 6; el = el.parentElement) up.push(lineOf(el, words, el === target ? 600 : 60));   // the part itself with all its words: a wish may be about them
     return up.join('\n  inside ');
   };
   function startPointing() {

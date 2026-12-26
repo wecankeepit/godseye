@@ -66,28 +66,4 @@ if (__SITE__.server) {
       'Where does the flight data come from?',
     ],
   });
-  // The app has shortcuts on single keys and hears them before any field does. What is typed in the box stays in the box:
-  // the box gets the press as an event that doesn't leave it, and the browser still writes the letter.
-  for (const kind of ['keydown', 'keypress', 'keyup'])
-    window.addEventListener(kind, keepInBox, true);
-}
-
-function keepInBox(event) {
-  if (event.target?.localName !== 'wikiware-box') return;
-  event.stopImmediatePropagation();
-  const inside = new KeyboardEvent(event.type, {
-    key: event.key,
-    code: event.code,
-    location: event.location,
-    repeat: event.repeat,
-    isComposing: event.isComposing,
-    ctrlKey: event.ctrlKey,
-    shiftKey: event.shiftKey,
-    altKey: event.altKey,
-    metaKey: event.metaKey,
-    bubbles: true,
-    cancelable: true,
-    composed: false,
-  });
-  if (!event.composedPath()[0].dispatchEvent(inside)) event.preventDefault();
 }

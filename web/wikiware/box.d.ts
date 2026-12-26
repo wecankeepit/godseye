@@ -18,6 +18,7 @@ export interface Options<Own = unknown, A extends Answer = Answer> {
   room?: 'page' | 'site';
   answers?: string;
   attach?: boolean;
+  mark?: boolean;
   suggestions?: string[];
   own?: { take: (from: A | Own) => Own | null; wear: (changes: Change<Own>[]) => void } | null;
   promptBox?: string;

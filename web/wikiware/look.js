@@ -145,14 +145,14 @@ function safeRules(text, { protect = null } = {}) {
  * 'controls' only those on buttons and links (the default), 'public' only inside data-public, 'all' whatever the page shows.
  * What is marked as someone's own (data-private, data-ref) never has any.
  */
-function lineOf(el, words = 'controls') {
+function lineOf(el, words = 'controls', most = 60) {
   const box = el.getBoundingClientRect(), style = getComputedStyle(el);
   const names = (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 14).join('.');
   // A control in, or around, a part marked as someone's own is told without any words: its title can repeat them.
   const own = el.closest('[data-ref],[data-private]') || el.querySelector('[data-ref],[data-private]');
   const control = el.matches(CONTROLS);
   let said = '';
-  if (!own && words === 'all') said = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join(' ').trim().slice(0, 60);
+  if (!own && words === 'all') said = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join(' ').trim().slice(0, most);
   if (!own && !said && control && (words !== 'public' || el.closest('[data-public]'))) said = (el.title || el.getAttribute('aria-label') || (el.matches('a,button') ? el.textContent : '') || '').trim().slice(0, 40);
   const back = /, 0\)$/.test(style.backgroundColor) ? '' : ` on ${style.backgroundColor}`;
   return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${names ? `.${names}` : ''} ${Math.round(box.width)}x${Math.round(box.height)} ${style.fontSize} ${style.color}${back}${said ? ` "${said}"` : ''}`;
@@ -160,9 +160,9 @@ function lineOf(el, words = 'controls') {
 
 /**
  * An outline of what the page shows. `host` is left out; what matches `closed` is named and not opened, for parts that
- * repeat others or hold what visitors wrote.
+ * repeat others or hold what visitors wrote. `theme`: what the page looks like now, dark or light.
  */
-function outline({ host = null, words, closed = '' } = {}) {
+function outline({ host = null, words, closed = '', theme = '' } = {}) {
   const lines = [];
   const walk = (el, depth) => {
     if (el === host || el.tagName === 'WIKIWARE-ANSWERS' || lines.length > 260 || depth > 22 || /^(SCRIPT|STYLE|NOSCRIPT|IFRAME|svg|path)$/.test(el.tagName)) return;
@@ -174,7 +174,7 @@ function outline({ host = null, words, closed = '' } = {}) {
     for (const child of el.children) walk(child, depth + 1);
   };
   const root = document.documentElement;
-  lines.push(`window ${innerWidth}x${innerHeight}, html${root.dataset.theme ? ` data-theme="${root.dataset.theme}"` : ''}${root.className ? ` class="${root.className}"` : ''}`);
+  lines.push(`window ${innerWidth}x${innerHeight}, html${root.dataset.theme ? ` data-theme="${root.dataset.theme}"` : ''}${root.className ? ` class="${root.className}"` : ''}${theme ? `, showing its ${theme} look now` : ''}`);
   walk(document.body, 0);
   return lines.join('\n').slice(0, 24000);
 }

@@ -19,7 +19,7 @@ const DAILY_USAGE_DOC = 'config/dailyUsage';
 
 /* ── Input-size tunables ─────────────────────────────────── */
 const MAX_MESSAGES = 20;
-const MAX_MESSAGE_CHARS = 2000;
+const MAX_MESSAGE_CHARS = 4000;
 
 /* ── Proof-of-work tunables ──────────────────────────────── */
 const POW_DIFFICULTY = 4;
