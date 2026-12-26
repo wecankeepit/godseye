@@ -5,9 +5,12 @@ html {
   --wikiware-bubble-right: calc(100% - 56px);
 }
 
-/* The app fills the window. Its fixed panels take this box as their window, so that all of them end above the prompt box. */
+/*
+ * The app fills the window. Its fixed panels take this box as their window, so that all of them end above the prompt
+ * box's row. The open box lies over the foot of the globe: making room for it would squeeze the panels to nothing.
+ */
 body {
-  height: calc(100dvh - var(--wikiware-room, 0px));
+  height: calc(100dvh - min(var(--wikiware-room, 0px), 48px));
   transform: translateZ(0);
 }
 
@@ -38,9 +41,30 @@ body {
   color: inherit;
 }
 
+/* Without the voice button in the middle, the two trays share its place. The language button keeps its corner. */
+@media (max-width: 900px) {
+  #command-dock {
+    --dock-side-compact: min(10rem, calc(50vw - 2.9rem));
+    --dock-voice-width: 0px;
+  }
+  #command-dock .collapsed .location-toolbar-label,
+  #command-dock #control-panel.collapsed .panel-title {
+    max-width: none;
+    letter-spacing: 0.05rem;
+    white-space: nowrap;
+  }
+}
+
 /* On a phone the app's readouts would lie over each other. The map's credits stay. */
 @media (max-width: 600px) {
   #intel-hud {
+    display: none;
+  }
+  /* An open layer list takes the height down to the dock; else it has room for one row. */
+  body:has(#data-panel:not(.collapsed)) #left-panel-stack#left-panel-stack {
+    bottom: 7.5rem;
+  }
+  body:has(#data-panel:not(.collapsed)) #right-context-rail {
     display: none;
   }
 }

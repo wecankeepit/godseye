@@ -34,13 +34,23 @@ function tidy() {
     }
   }
   close();
-  if (note.previousElementSibling !== list) list.after(note);
+  // On a phone the note goes along with the list, whose height is scarce there.
+  if (innerWidth <= 600) {
+    if (list.lastElementChild !== note) list.append(note);
+  } else if (note.previousElementSibling !== list) list.after(note);
 }
 
 function mark(part, on) {
   const said = on ? 'on' : 'off';
   if (part.dataset.web !== said) part.dataset.web = said;
 }
+
+// "Begin with a clean globe": nothing left on from an earlier visit, and the whole globe in view.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest?.('[data-first-run-choice="explore"]')) return;
+  document.getElementById('clear-selected-layers')?.click();
+  document.getElementById('reset-globe-view')?.click();
+});
 
 let waiting = false;
 new MutationObserver(() => {
@@ -62,7 +72,7 @@ if (__SITE__.server) {
     protect: ['#cesium-credits', '.web-note', '#loading-screen'],
     suggestions: [
       'What am I looking at?',
-      'Make the panels amber',
+      'Make the panel titles amber',
       'Where does the flight data come from?',
     ],
   });

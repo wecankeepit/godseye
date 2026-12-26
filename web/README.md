@@ -4,14 +4,15 @@ The same globe, built to run from an ordinary web host instead of your own compu
 for everyone and need no key, and it has a prompt box at the bottom: a visitor can ask about the site or change how it
 looks, in their own browser.
 
-| File | What it is |
-|---|---|
-| `site.json` | the address of your site and of its prompt-box function; empty here |
-| `page.js`, `page.css`, `layers.json` | what is added to the app's page, and which layers it lists |
-| `vite.config.js`, `build.mjs` | the build. It reads no `.env`, so no key can end up in the page |
-| `functions/data.src.mjs` | the app's own provider code for the free sources, with a list of the only hosts it may reach |
-| `functions/wikiware/`, `wikiware/` | the prompt box |
-| `functions/wikiware.settings.js` | what the prompt box knows about the site |
+| File                                 | What it is                                                                                   |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `site.json`                          | the address of your site and of its prompt-box function; empty here                          |
+| `page.js`, `page.css`, `layers.json` | what is added to the app's page, and which layers it lists                                   |
+| `here.js`, `sources.json`            | which addresses of the app's server exist here; the others are answered in the browser       |
+| `vite.config.js`, `build.mjs`        | the build. It reads no `.env`, so no key can end up in the page                              |
+| `functions/data.src.mjs`             | the app's own provider code for the free sources, with a list of the only hosts it may reach |
+| `functions/wikiware/`, `wikiware/`   | the prompt box                                                                               |
+| `functions/wikiware.settings.js`     | what the prompt box knows about the site                                                     |
 
 ## Try it
 

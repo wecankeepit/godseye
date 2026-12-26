@@ -7,6 +7,10 @@
  * one, wants an agreement for a public site, so flights come from adsb.lol here, around the view.
  */
 import os from 'node:os';
+// Path, and how many seconds the web host may keep an answer.
+import sources from '../sources.json';
+
+const KEPT = Object.entries(sources);
 
 const AGENT = 'godseye-web/1.0 (+https://wecankeepit.org)';
 const HOSTS = [
@@ -24,24 +28,6 @@ const HOSTS = [
   'terrain.reearth.land',
 ];
 const RADIO = /^[a-z0-9-]+\.api\.radio-browser\.info$/;
-
-/** Path, and how many seconds the web host may keep an answer. */
-const KEPT = [
-  ['/api/celestrak', 7200],
-  ['/api/launches', 900],
-  ['/api/flights/track', 0],
-  ['/api/flights', 10],
-  ['/api/military/track', 60],
-  ['/api/military', 10],
-  ['/api/adsbdb', 86_400],
-  ['/api/gnss-integrity', 60],
-  ['/api/cyclones', 300],
-  ['/api/weather', 60],
-  ['/api/fire-perimeters', 600],
-  ['/api/geocode', 86_400],
-  ['/api/terrain/heights', 604_800],
-  ['/api/radio', 2700],
-];
 
 // The providers keep a copy on disk beside the app; here only the temporary folder can be written.
 process.chdir(os.tmpdir());
@@ -70,7 +56,6 @@ const middlewares = {
 const [
   { openSkyProxy },
   { adsbLolProxy },
-  { trackBackfillProxies },
   { adsbdbProxy },
   { celestrakProxy, rocketLaunchesProxy },
   { cycloneProxy },
@@ -83,7 +68,6 @@ const [
 ] = await Promise.all([
   import('../../server/providers/aircraft/opensky.js'),
   import('../../server/providers/aircraft/adsb-lol.js'),
-  import('../../server/providers/aircraft/tracks.js'),
   import('../../server/providers/aircraft/enrichment.js'),
   import('../../server/providers/space.js'),
   import('../../server/providers/cyclones.js'),
@@ -98,7 +82,6 @@ const [
 for (const provider of [
   openSkyProxy(),
   adsbLolProxy(),
-  trackBackfillProxies(),
   adsbdbProxy(),
   celestrakProxy(),
   rocketLaunchesProxy(),
@@ -111,8 +94,43 @@ for (const provider of [
   terrainHeightsProxy(),
 ])
   provider.configureServer({ middlewares });
+routes.push({ path: '/api/flights/track', handler: flightTrack });
 // The longest path first, as /api/flights/track would else be read as /api/flights.
 routes.sort((a, b) => b.path.length - a.path.length);
+
+/**
+ * A flight's way so far, which the app asks of OpenSky. Here it comes from adsb.lol, in the shape the app expects. Without
+ * one the app draws the way from when it first saw the flight.
+ */
+async function flightTrack(req, res) {
+  const hex = String(
+    new URL(req.url, 'http://localhost').searchParams.get('icao24') || '',
+  ).toLowerCase();
+  if (!/^[0-9a-f]{6}$/.test(hex))
+    return refuse(res, 400, 'icao24 must be a 6-char hex string');
+  let path = [];
+  try {
+    const found = await fetch(
+      `https://adsb.lol/data/traces/${hex.slice(-2)}/trace_full_${hex}.json`,
+      { signal: AbortSignal.timeout(10_000) },
+    );
+    if (found.ok) {
+      const { timestamp, trace } = await found.json();
+      path = trace.map(([after, lat, lon, feet, , course]) => [
+        timestamp + after,
+        lat,
+        lon,
+        typeof feet === 'number' ? feet * 0.3048 : null,
+        course ?? null,
+        feet === 'ground',
+      ]);
+    }
+  } catch (error) {
+    console.warn('[data] no track', error?.message);
+  }
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ path }));
+}
 
 /** Only a good answer is kept, and only by the web host: the browser asks again as the app decides. */
 function keep(res, seconds) {
@@ -125,6 +143,11 @@ function keep(res, seconds) {
         : {};
     for (const name of Object.keys(own))
       if (name.toLowerCase() === 'cache-control') delete own[name];
+    // Here adsb.lol is the source and not a stand-in for another one, so the app shall not call it a fallback.
+    if (own['X-Flight-Source']) {
+      own['X-Flight-Source'] = 'ADSBlol';
+      own['X-Flight-Coverage'] = 'within 460 km of the view';
+    }
     const good =
       status === 200 &&
       seconds > 0 &&
@@ -153,7 +176,14 @@ function refuse(res, status, error) {
 export function answer(req, res) {
   const [path] = req.url.split('?');
   const route = routes.find((r) => matches(path, r.path));
-  if (!route) return refuse(res, 404, 'Not in the web version');
+  if (!route) {
+    // It won't be there in an hour either: the web host may say so without asking again.
+    res.writeHead(404, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'public, max-age=0, s-maxage=3600',
+    });
+    return res.end(JSON.stringify({ error: 'Not in the web version' }));
+  }
   if (req.method !== 'GET') return refuse(res, 405, 'GET only');
   // The providers count requests by address. Behind a web host that is the visitor's, not the host's.
   const visitor = String(

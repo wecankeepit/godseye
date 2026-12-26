@@ -36,6 +36,8 @@ Worldwide flights, ships, public cameras, street level, transit, voice control a
 Parts of the page: DATA LAYERS and SCENES at the left; DISPLAY and CONTEXT at the right; LOCATION (cities and a place search) and VISUAL PRESETS (CRT, night \
 vision, FLIR, anime, noir, snow) in the dock at the bottom; round buttons at the top for clearing layers, sharing a link, tilt, north and the whole globe. \
 You can't move the globe or switch layers yourself; say where the visitor finds it.`,
-    look: 'The globe is one canvas, which style rules can only filter as a whole (#cesiumContainer). The panels take style rules like any page.',
+    look: 'The globe is one canvas, which style rules can only filter as a whole (#cesiumContainer). The panels take style rules like any page. \
+Their titles are .panel-title and .location-toolbar-label, the headings in the layer list .data-layer-group-heading, its rows .data-toggle-row, and the frames \
+#data-panel, #scene-panel, #control-panel, #location-bar and #global-context-panel. All stand on near black, so a color for a panel means its titles, lines and borders, not its ground.',
   },
 };

@@ -1,0 +1,16 @@
+{
+  "/api/celestrak": 7200,
+  "/api/launches": 900,
+  "/api/flights/track": 60,
+  "/api/flights": 10,
+  "/api/military/track": 60,
+  "/api/military": 10,
+  "/api/adsbdb": 86400,
+  "/api/gnss-integrity": 60,
+  "/api/cyclones": 300,
+  "/api/weather": 60,
+  "/api/fire-perimeters": 600,
+  "/api/geocode": 86400,
+  "/api/terrain/heights": 604800,
+  "/api/radio": 2700
+}
