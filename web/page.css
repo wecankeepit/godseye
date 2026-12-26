@@ -1,0 +1,46 @@
+/* What the web version adds to the app's own styles. */
+
+/* The app's language button is at the right, so the prompt box's bubble stands at the left. */
+html {
+  --wikiware-bubble-right: calc(100% - 56px);
+}
+
+/* The app fills the window. Its fixed panels take this box as their window, so that all of them end above the prompt box. */
+body {
+  height: calc(100dvh - var(--wikiware-room, 0px));
+  transform: translateZ(0);
+}
+
+/* Parts that need a key or a server of your own. They are there when you run the app yourself. */
+#gev-voice-control,
+#cctv-panel,
+#street-level-panel,
+#treemap-panel,
+#provider-settings,
+#provider-settings-button,
+[data-first-run-status],
+.data-toggle-row[data-web='off'],
+.data-layer-group-heading[data-web='off'] {
+  display: none !important;
+}
+
+.web-note {
+  margin: 10px 4px 4px;
+  font:
+    11px/1.5 Inter,
+    sans-serif;
+  color: rgba(200, 225, 235, 0.75);
+}
+.collapsed .web-note {
+  display: none;
+}
+.web-note a {
+  color: inherit;
+}
+
+/* On a phone the app's readouts would lie over each other. The map's credits stay. */
+@media (max-width: 600px) {
+  #intel-hud {
+    display: none;
+  }
+}

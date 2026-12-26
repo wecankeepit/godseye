@@ -1,0 +1,22 @@
+[
+  "satellites",
+  "flights",
+  "military",
+  "traffic",
+  "recent-imagery",
+  "alpr-cameras",
+  "local-datacenters",
+  "telegeography-submarine-cables",
+  "local-dams",
+  "rocket-launches",
+  "earthquakes",
+  "fire-perimeters",
+  "gnss-integrity",
+  "air-quality",
+  "weather-radar",
+  "weather-satellite",
+  "weather-lightning",
+  "weather-cyclones",
+  "radio",
+  "grid"
+]

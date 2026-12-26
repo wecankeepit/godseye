@@ -1,0 +1,586 @@
+/* ── Safe Frame Overlay ─────────────────────── */
+#safe-frame-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  display: none;
+}
+
+#safe-frame-overlay.active {
+  display: block;
+}
+
+#safe-frame-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, calc(90vh * (16 / 9)));
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+#safe-frame-overlay.ratio-9-16 #safe-frame-box {
+  width: min(58vh, 76vw);
+  aspect-ratio: 9 / 16;
+}
+
+/* Rule-of-thirds guides */
+#safe-frame-box::before,
+#safe-frame-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#safe-frame-box::before {
+  background:
+    linear-gradient(
+      to right,
+      transparent 33.333%,
+      rgba(255, 255, 255, 0.2) 33.333%,
+      rgba(255, 255, 255, 0.2) 33.7%,
+      transparent 33.7%,
+      transparent 66.333%,
+      rgba(255, 255, 255, 0.2) 66.333%,
+      rgba(255, 255, 255, 0.2) 66.7%,
+      transparent 66.7%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33.333%,
+      rgba(255, 255, 255, 0.2) 33.333%,
+      rgba(255, 255, 255, 0.2) 33.7%,
+      transparent 33.7%,
+      transparent 66.333%,
+      rgba(255, 255, 255, 0.2) 66.333%,
+      rgba(255, 255, 255, 0.2) 66.7%,
+      transparent 66.7%
+    );
+}
+
+/* ── Orbit Indicator ─────────────────────────── */
+#orbit-indicator {
+  position: fixed;
+  top: 70px;
+  right: 36px;
+  z-index: 100;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-glow);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--transition-smooth),
+    visibility var(--transition-smooth);
+}
+
+#orbit-indicator.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.orbit-icon {
+  font-size: 13px;
+  vertical-align: middle;
+  margin-right: 2px;
+}
+
+/* ── Intelligence HUD Overlay ────────────────── */
+#intel-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s ease;
+  --hud-color: rgba(0, 255, 255, 0.6);
+  --hud-glow: rgba(0, 255, 255, 0.4);
+  --hud-border: rgba(0, 255, 255, 0.15);
+}
+
+#intel-hud.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+#intel-hud * {
+  font-family: var(--font-mono);
+  color: var(--hud-color);
+  text-shadow: 0 0 4px var(--hud-glow);
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.hud-top-bar,
+.hud-bottom-bar {
+  display: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, calc(100vw - 120px));
+  border: 1px solid var(--hud-border);
+  background: rgba(0, 0, 0, 0.34);
+  padding: 4px 10px;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.hud-top-bar {
+  top: 70px;
+}
+
+.hud-bottom-bar {
+  bottom: 110px;
+  justify-content: center;
+}
+
+.hud-top-bar-left,
+.hud-top-bar-right {
+  opacity: 0.6;
+}
+
+/* Corner blocks */
+.hud-corner {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px;
+}
+
+.hud-top-left {
+  top: 120px;
+  left: 36px;
+}
+
+.hud-top-right {
+  top: 120px;
+  right: 36px;
+}
+
+.hud-bottom-left {
+  bottom: 180px;
+  left: 36px;
+}
+
+.hud-bottom-right {
+  bottom: 180px;
+  right: 36px;
+}
+
+.hud-bracket {
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.hud-content {
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.hud-ais-vessel {
+  margin-top: 6px;
+  max-width: 340px;
+  white-space: pre-line;
+  line-height: 1.35;
+  opacity: 0.64;
+}
+
+.hud-ais-vessel.active {
+  opacity: 0.95;
+}
+
+.hud-classification {
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.hud-system {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.hud-mode {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-top: 3px;
+}
+
+.hud-summary-wrap {
+  margin-top: 6px;
+  max-width: 420px;
+}
+
+.hud-summary-label {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  opacity: 0.55;
+}
+
+/* Personal fork: up to three lines, then an ellipsis, not one clipped line. */
+.hud-summary {
+  margin-top: 2px;
+  min-height: 16px;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  opacity: 0.88;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.hud-rec {
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+#hud-rec-dot {
+  color: #ff3333;
+  text-shadow: 0 0 6px rgba(255, 51, 51, 0.8);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+/* Personal fork: the camera readout (src/hud/cameraReadout.js). Each value
+   takes the pointer for its tooltip, the editable ones for a click too; units
+   keep their case (m, not M), over the HUD's uppercase. */
+.hud-cam-row {
+  white-space: nowrap;
+}
+
+.hud-cam-label {
+  opacity: 0.7;
+}
+
+#intel-hud .hud-cam-value,
+#intel-hud .hud-cam-floor {
+  text-transform: none;
+}
+
+.hud-cam-value {
+  pointer-events: auto;
+  cursor: default;
+}
+
+.hud-cam-value[data-cam-editable] {
+  cursor: text;
+  border-bottom: 1px dotted var(--hud-border);
+}
+
+.hud-cam-value[data-cam-editable]:hover,
+.hud-cam-value[data-cam-editable]:focus-visible {
+  outline: 1px solid var(--hud-border);
+  outline-offset: 1px;
+}
+
+.hud-cam-floor {
+  font-size: 9px;
+  letter-spacing: 1px;
+  opacity: 0.6;
+}
+
+#intel-hud .hud-cam-input {
+  width: 12ch;
+  padding: 0 3px;
+  border: 1px solid var(--hud-color);
+  background: rgba(0, 0, 0, 0.7);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  pointer-events: auto;
+}
+
+#intel-hud .hud-cam-input.invalid {
+  border-color: #ff5555;
+}
+
+/* Edge annotations (vertical text) */
+.hud-edge {
+  position: absolute;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  opacity: 0.5;
+}
+
+.hud-left-edge {
+  left: 36px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: left center;
+  white-space: nowrap;
+  display: flex;
+  gap: 20px;
+}
+
+.hud-right-edge {
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: right center;
+  white-space: nowrap;
+  display: flex;
+  gap: 20px;
+}
+
+#intel-hud[data-variant='tactical'] .hud-top-bar,
+#intel-hud[data-variant='tactical'] .hud-bottom-bar {
+  display: none;
+}
+
+#intel-hud[data-variant='operator'] .hud-top-bar,
+#intel-hud[data-variant='operator'] .hud-bottom-bar {
+  display: flex;
+}
+
+#intel-hud[data-variant='operator'] .hud-top-bar {
+  top: max(10vh, 90px);
+  left: 50%;
+  right: auto;
+  width: min(52vw, 720px);
+  transform: translateX(-50%);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.56), rgba(8, 26, 34, 0.5));
+  box-shadow: 0 0 24px rgba(0, 255, 255, 0.08);
+}
+
+#intel-hud[data-variant='tactical'] .hud-top-left,
+#intel-hud[data-variant='tactical'] .hud-top-right,
+#intel-hud[data-variant='operator'] .hud-top-left,
+#intel-hud[data-variant='operator'] .hud-top-right {
+  top: max(14vh, 136px);
+}
+
+#intel-hud[data-variant='operator'] .hud-bottom-bar {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.52),
+    rgba(8, 22, 18, 0.52)
+  );
+}
+
+#intel-hud[data-variant='operator'] .hud-corner {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.36);
+}
+
+#intel-hud[data-variant='operator'] .hud-bracket {
+  display: none;
+}
+
+#intel-hud[data-variant='minimal'] .hud-top-right,
+#intel-hud[data-variant='minimal'] .hud-bottom-right,
+#intel-hud[data-variant='minimal'] .hud-left-edge,
+#intel-hud[data-variant='minimal'] .hud-right-edge,
+#intel-hud[data-variant='minimal'] .hud-classification,
+#intel-hud[data-variant='minimal'] .hud-system {
+  display: none;
+}
+
+#intel-hud[data-variant='minimal'] .hud-top-left {
+  top: 88px;
+}
+
+#intel-hud[data-variant='minimal'] .hud-bottom-left {
+  bottom: 12vh;
+}
+
+#intel-hud[data-variant='minimal'] .hud-bottom-bar {
+  display: flex;
+  bottom: calc(12vh + 4rem);
+}
+
+#intel-hud[data-variant='minimal'] .hud-summary-wrap {
+  max-width: 280px;
+}
+
+/* Personal fork: embodied navigation (src/navigation/binding.js): the
+   crosshair at the screen's centre while Walk or Fly is on, and the HUD's
+   MODE line. */
+.gev-nav-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 18px no-repeat,
+    linear-gradient(#fff, #fff) center / 18px 2px no-repeat;
+  mix-blend-mode: difference;
+}
+
+.gev-nav-crosshair[hidden] {
+  display: none;
+}
+
+.hud-nav-mode {
+  white-space: nowrap;
+}
+
+/* Personal fork: the view, home and waypoints beside Move
+   (src/navigation/wayfindingControl.js). */
+.nav-way-control {
+  position: relative;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.nav-way-control [hidden] {
+  display: none;
+}
+.nav-places-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  min-width: 240px;
+  margin-top: 4px;
+  padding: 6px;
+  border-radius: 6px;
+  background: rgba(10, 14, 20, 0.95);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.nav-place-name {
+  width: 120px;
+  margin-right: 4px;
+}
+.nav-places-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.nav-place {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+}
+.nav-place-where {
+  flex: 1;
+  font-size: 9px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.nav-places-empty {
+  margin-top: 6px;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+/* Personal fork: the compass rose in Walk and Fly (src/hud.js). */
+#intel-hud .hud-compass {
+  display: flex;
+  justify-content: flex-end;
+  margin: 2px 0;
+}
+#intel-hud .hud-compass[hidden],
+#intel-hud .hud-compass-home[hidden] {
+  display: none;
+}
+#intel-hud .hud-compass svg {
+  overflow: visible;
+  stroke: currentColor;
+  fill: none;
+}
+#intel-hud .hud-compass-rose circle {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+#intel-hud .hud-compass-rose line {
+  stroke-width: 1;
+}
+#intel-hud .hud-compass-north {
+  fill: #ff5a4a;
+  stroke: none;
+}
+#intel-hud .hud-compass-rose text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 7px;
+}
+#intel-hud .hud-compass-home polygon {
+  fill: #ff8a1c;
+  stroke: none;
+}
+#intel-hud .hud-compass-ahead {
+  stroke-width: 2;
+}
+
+/* Personal fork: the targeted block under Blocks (src/hud/blockTarget.js). */
+#intel-hud .hud-block-target[hidden] {
+  display: none;
+}
+
+#intel-hud .hud-nav-detail {
+  text-transform: none;
+  font-size: 9px;
+  letter-spacing: 1px;
+  opacity: 0.6;
+}
+
+/* Personal fork: the keys hint over the crosshair on entering Walk or Fly
+   (src/navigation/binding.js). */
+.gev-nav-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 44px);
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font:
+    12px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.gev-nav-hint[hidden] {
+  display: none;
+}
+
+/* Personal fork: the day's Earth Engine spend under PX while Blocks is
+   drawn (src/data/earthEngineBudget.js): amber from 50%, red from 90%. */
+#intel-hud .hud-ee-budget[hidden] {
+  display: none;
+}
+
+#intel-hud .hud-ee-budget.is-amber .hud-cam-value {
+  color: #ffb020;
+}
+
+#intel-hud .hud-ee-budget.is-red .hud-cam-value {
+  color: #ff4a3d;
+}

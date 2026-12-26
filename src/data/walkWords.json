@@ -1,0 +1,166 @@
+{
+  "comment": "Personal fork: the words that make a walking route's name a heritage or city walk (src/data/walkClass.js), per language. Matched in the name lower-cased with its accents removed, as a part of a word (a stem matches its endings), Japanese anywhere in the name. Keep each language's words specific: a word common in ordinary trail names (trail, path, loop) would make every route heritage.",
+  "languages": {
+    "en": [
+      "heritage",
+      "historic",
+      "history",
+      "city walk",
+      "town walk",
+      "walking tour",
+      "old town",
+      "pilgrim",
+      "sculpture",
+      "art walk",
+      "literary",
+      "monument",
+      "architectur",
+      "freedom trail",
+      "black heritage",
+      "interpretive"
+    ],
+    "es": [
+      "historic",
+      "patrimonio",
+      "ruta cultural",
+      "camino de santiago",
+      "camino frances",
+      "peregrin",
+      "paseo urbano",
+      "ruta urbana",
+      "casco antiguo",
+      "monumental",
+      "ruta de los monumentos"
+    ],
+    "fr": [
+      "historique",
+      "patrimoine",
+      "promenade urbaine",
+      "balade urbaine",
+      "circuit decouverte",
+      "chemin de compostelle",
+      "compostelle",
+      "pelerin",
+      "sentier d'interpretation",
+      "vieille ville",
+      "monuments"
+    ],
+    "de": [
+      "historisch",
+      "geschicht",
+      "stadtrundgang",
+      "stadtspaziergang",
+      "altstadt",
+      "kulturweg",
+      "kulturpfad",
+      "lehrpfad",
+      "pilgerweg",
+      "jakobsweg",
+      "denkmal",
+      "kulturerbe",
+      "welterbe",
+      "skulpturen"
+    ],
+    "it": [
+      "storico",
+      "storica",
+      "patrimonio",
+      "percorso storico",
+      "itinerario culturale",
+      "via francigena",
+      "pellegrin",
+      "centro storico",
+      "passeggiata urbana",
+      "monumenti"
+    ],
+    "pt": [
+      "historico",
+      "historica",
+      "patrimonio",
+      "roteiro cultural",
+      "caminho de santiago",
+      "caminho portugues",
+      "peregrin",
+      "centro historico",
+      "percurso urbano"
+    ],
+    "nl": [
+      "historisch",
+      "erfgoed",
+      "stadswandeling",
+      "cultuurhistorisch",
+      "pelgrim",
+      "monumenten",
+      "binnenstad"
+    ],
+    "pl": [
+      "historyczn",
+      "zabytk",
+      "dziedzictw",
+      "pielgrzym",
+      "droga sw. jakuba",
+      "camino",
+      "spacerownik",
+      "stare miasto",
+      "sciezka edukacyjna",
+      "sciezka dydaktyczna"
+    ],
+    "cs": [
+      "historick",
+      "naucna stezka",
+      "pamatk",
+      "poutni",
+      "dedictvi",
+      "stare mesto",
+      "mestska trasa",
+      "vlastivedn"
+    ],
+    "ru": [
+      "историческ",
+      "наследи",
+      "экскурси",
+      "паломни",
+      "старый город",
+      "памятник",
+      "экологическая тропа",
+      "познавательн"
+    ],
+    "ja": [
+      "散策",
+      "歴史",
+      "史跡",
+      "遺産",
+      "文化財",
+      "巡礼",
+      "まち歩き",
+      "街歩き",
+      "古道",
+      "旧街道",
+      "遍路"
+    ]
+  },
+  "transit": {
+    "comment": "A relation is a transit connection, left out of the layer, when its operator or network holds a transit word as a whole word and its from or to holds a station word (whole words where marked, else as part of a word: Hauptbahnhof). Both lists are matched lower-cased with Latin accents removed. Measured 2026-11-23: of 343,616 walking relations this removes 2, the Maryland Transit Administration connections in Baltimore; it keeps the London LOOP (Transport for London), the Polish PTTK connectors (state=connection) and every trail that merely starts at a station.",
+    "transitWords": [
+      "transit",
+      "light rail",
+      "raillink",
+      "subway",
+      "tram",
+      "tramway",
+      "metro",
+      "bus",
+      "ferry",
+      "railway"
+    ],
+    "stationParts": [
+      "station",
+      "bahnhof",
+      "haltestelle",
+      "estacion",
+      "stazione",
+      "terminal"
+    ],
+    "stationWords": ["stop", "gare"]
+  }
+}

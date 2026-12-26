@@ -1,0 +1,117 @@
+/* Personal fork: the Walking Tours layer's route card
+   (src/layers/walkingTours/presentation.js createWalkCard), beside the
+   click, in the floating player's dark style; the class colour on its edge. */
+.walk-card {
+  position: fixed;
+  z-index: 60;
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid var(--walk-class, #ffb347);
+  border-radius: 8px;
+  background: rgba(4, 7, 11, 0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  pointer-events: auto;
+}
+.walk-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.walk-card-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary, #e8f0f4);
+  font-size: 11px;
+  font-weight: 600;
+}
+.walk-card-close {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.walk-card-subtitle {
+  color: rgba(255, 255, 255, 0.55);
+}
+.walk-card-links {
+  display: flex;
+  gap: 12px;
+}
+.walk-card-links a {
+  color: var(--accent, #00d4ff);
+  text-decoration: none;
+}
+.walk-card-links a:hover,
+.walk-card-links a:focus-visible {
+  text-decoration: underline;
+}
+.walk-card-credit {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 8.5px;
+}
+/* The list a click on a shared stretch opens: a row per route, its class
+   colour on the row's edge; and a card's way back to it. */
+.walk-card-list {
+  border-left-color: rgba(255, 255, 255, 0.3);
+}
+.walk-card-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 6px;
+  border: 0;
+  border-left: 3px solid var(--walk-class, #a5d66f);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.walk-card-row:hover,
+.walk-card-row:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+.walk-card-row-name {
+  color: var(--text-primary, #e8f0f4);
+  font-size: 10.5px;
+}
+.walk-card-row-detail {
+  color: rgba(255, 255, 255, 0.55);
+}
+.walk-card-more {
+  color: rgba(255, 255, 255, 0.55);
+}
+.walk-card-back,
+.walk-card-up {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #00d4ff);
+  font: inherit;
+  cursor: pointer;
+}
+.walk-card-back:hover,
+.walk-card-back:focus-visible,
+.walk-card-up:hover,
+.walk-card-up:focus-visible {
+  text-decoration: underline;
+}
+/* The line up to the longer trail: a link-like line in the card's text. */
+.walk-card-up {
+  text-align: left;
+}

@@ -1,0 +1,281 @@
+import { resolveCatalogSources } from './sourceComposition.js';
+import { createWeatherClock } from '../layers/weather/clock.js';
+import { createWeatherLayer } from '../layers/weather/index.js';
+import { createCyclonesLayer } from '../layers/cyclones/index.js';
+import { createWindLayer } from '../layers/wind/index.js';
+import { createLayerCatalog } from './catalog.js';
+import { LAYER_STATE_REGISTRY } from '../data/layerState.js';
+import { createMilitaryRegistry } from '../layers/aircraft/classification.js';
+import { createApplicationFlights } from './layers/flights.js';
+import { createApplicationMilitary } from './layers/militaryFlights.js';
+import { createApplicationVessels } from './layers/aisLiveVessels.js';
+import { createApplicationCctv } from './layers/cctv.js';
+import { createApplicationRadio } from './layers/radio.js';
+import { createApplicationTraffic } from './layers/traffic.js';
+import { createApplicationBikeshare } from './layers/bikeshare.js';
+import { createApplicationDirections } from './layers/directions.js';
+import { createApplicationRecentImagery } from './layers/recentImagery.js';
+import { createApplicationTransit } from './layers/transit.js';
+import { createApplicationInstallations } from './layers/militaryInstallations.js';
+import { createApplicationSatellites } from './layers/satellites.js';
+import { createApplicationLaunches } from './layers/rocketLaunches.js';
+import { createApplicationAlpr } from './layers/alprCameras.js';
+import { createApplicationLocalAdsb } from './layers/localAdsb.js';
+import { createApplicationAwareness } from './layers/militaryAwareness.js';
+import { createApplicationFirms } from './layers/firms.js';
+import { createApplicationEarthquakes } from './layers/earthquakes.js';
+import { createApplicationAirQuality } from './layers/airQuality.js';
+import { createApplicationFirePerimeters } from './layers/perimeters.js';
+import { createApplicationGnssIntegrity } from './layers/gnss.js';
+import { createApplicationCables } from './layers/submarineCables.js';
+import { createApplicationStreetLevel } from './layers/streetLevel.js';
+import { createInfrastructureLayers } from '../data/infrastructure.js';
+// Personal fork: Baltimore City camera locations (local-only, not upstream).
+import { createApplicationBaltimoreCameras } from './layers/baltimoreCameras.js';
+// Personal fork: non-live videos tied to places (local-only, not upstream).
+import { createApplicationRecordedVideo } from './layers/recordedVideo.js';
+// Personal fork: the latitude–longitude grid (local-only, not upstream).
+import { createApplicationGrid } from './layers/grid.js';
+// Personal fork: the Google 3D tiles clipped to boundaries (local-only).
+import {
+  CUSTOM_CUTOUTS_LAYER_ID,
+  createApplicationCustomCutouts,
+} from './layers/customCutouts.js';
+// Personal fork: any year of world history on the globe (local-only).
+import {
+  WORLD_HISTORY_LAYER_ID,
+  createApplicationWorldHistory,
+} from './layers/worldHistory.js';
+// Personal fork: Earth Engine overlays (local-only, not upstream).
+import {
+  EARTH_ENGINE_LAYER_IDS,
+  createApplicationEarthEngineLayers,
+} from './layers/earthEngine.js';
+// Personal fork: Wikipedia, dots and coverage (local-only, not upstream).
+import {
+  WIKIPEDIA_COVERAGE_LAYER_ID,
+  createApplicationWikipediaCoverage,
+} from './layers/wikipediaCoverage.js';
+// Personal fork: Localities and Street assets (local-only, not upstream).
+import {
+  LOCALITIES_ID,
+  createApplicationLocalities,
+} from './layers/localities.js';
+import {
+  STREET_ASSETS_ID,
+  createApplicationStreetAssets,
+} from './layers/streetAssets.js';
+// Personal fork: Overture Maps places (local-only, not upstream).
+import { PLACES_ID, createApplicationPlaces } from './layers/places.js';
+// Personal fork: Overture Maps roads (local-only, not upstream).
+import { ROADS_ID, createApplicationRoads } from './layers/roads.js';
+// Personal fork: OpenStreetMap walking routes (local-only, not upstream).
+import {
+  WALKING_TOURS_ID,
+  createApplicationWalkingTours,
+} from './layers/walkingTours.js';
+// Personal fork: US property records (local-only, not upstream).
+import { PROPERTY_ID, createApplicationProperty } from './layers/property.js';
+import { localGeoJsonServices } from './localGeojsonServices.js';
+import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
+import { createBhoteKoshiLocatorLayer } from '../data/bhoteKoshiLocator.js';
+
+/**
+ * Hardware-local layers are registered like any other but never enter share
+ * links or stored layer state: another browser cannot have this receiver.
+ */
+export const LOCAL_ONLY_LAYER_METADATA = Object.freeze([
+  Object.freeze({ id: 'local-adsb', disposition: 'local-only' }),
+  // Personal fork: kept out of share links so upstream token changes never collide.
+  Object.freeze({
+    id: 'baltimore-enforcement-cameras',
+    disposition: 'local-only',
+  }),
+  Object.freeze({
+    id: 'baltimore-citiwatch-cameras',
+    disposition: 'local-only',
+  }),
+  Object.freeze({ id: 'recorded-video', disposition: 'local-only' }),
+  Object.freeze({ id: 'grid', disposition: 'local-only' }),
+  Object.freeze({ id: CUSTOM_CUTOUTS_LAYER_ID, disposition: 'local-only' }),
+  Object.freeze({ id: WORLD_HISTORY_LAYER_ID, disposition: 'local-only' }),
+  ...EARTH_ENGINE_LAYER_IDS.map((id) =>
+    Object.freeze({ id, disposition: 'local-only' }),
+  ),
+  Object.freeze({ id: WIKIPEDIA_COVERAGE_LAYER_ID, disposition: 'local-only' }),
+  Object.freeze({ id: LOCALITIES_ID, disposition: 'local-only' }),
+  Object.freeze({ id: STREET_ASSETS_ID, disposition: 'local-only' }),
+  Object.freeze({ id: PLACES_ID, disposition: 'local-only' }),
+  Object.freeze({ id: ROADS_ID, disposition: 'local-only' }),
+  Object.freeze({ id: WALKING_TOURS_ID, disposition: 'local-only' }),
+  Object.freeze({ id: PROPERTY_ID, disposition: 'local-only' }),
+]);
+
+/** Serialization metadata for every layer the application catalog constructs. */
+export const APPLICATION_LAYER_METADATA = Object.freeze([
+  ...LAYER_STATE_REGISTRY,
+  ...LOCAL_ONLY_LAYER_METADATA,
+]);
+
+/** Construct the current catalog without choosing any source provider.
+ * Scene engines remain page-owned; layers and classification have this app's lifetime.
+ * The manager owns layer destruction, while abort releases classification even if startup fails.
+ */
+export function createApplicationCatalog({
+  surface,
+  sources,
+  signal,
+  metadata = APPLICATION_LAYER_METADATA,
+  vesselOptions,
+  resolveAsset,
+  nepalBoundaryResolver,
+  streetLevelProviders,
+}) {
+  if (!signal?.addEventListener)
+    throw new TypeError('An application lifetime signal is required');
+  signal.throwIfAborted();
+  if (!surface?.groundFloor || !surface?.terrain)
+    throw new TypeError('Application surface services are required');
+
+  const sourceComposition = resolveCatalogSources(sources);
+  sources = sourceComposition.sources;
+  const militaryRegistry = createMilitaryRegistry();
+  const weatherClock = createWeatherClock();
+  const dispose = () => {
+    signal.removeEventListener('abort', dispose);
+    militaryRegistry.dispose();
+    weatherClock.destroy();
+  };
+  signal.addEventListener('abort', dispose, { once: true });
+  try {
+    if (sourceComposition.isConfigured('military'))
+      militaryRegistry.configureSource(sources.military, { signal });
+    const flights = createApplicationFlights({
+      surface,
+      source: sources.flights,
+      militaryRegistry,
+      resolveAsset,
+    });
+    const military = createApplicationMilitary({
+      surface,
+      source: sources.military,
+      militaryRegistry,
+      resolveAsset,
+    });
+    const vessels = createApplicationVessels({
+      source: sources.vessels,
+      options: vesselOptions,
+    });
+    const installations = createApplicationInstallations({
+      surface,
+      source: sources.installations,
+    });
+    const satellites = createApplicationSatellites({
+      source: sources.satellites,
+    });
+    const catalog = createLayerCatalog(
+      [
+        createBhoteKoshiEventLayer(),
+        createBhoteKoshiLocatorLayer({
+          boundaryResolver: nepalBoundaryResolver,
+        }),
+        flights,
+        military,
+        createApplicationLocalAdsb({
+          surface,
+          enrichment: sources.flights,
+          displayParams: () => flights.getParams(),
+          ...(resolveAsset ? { resolveAsset } : {}),
+        }),
+        createApplicationEarthquakes({ source: sources.earthquakes }),
+        createApplicationAirQuality({ source: sources['air-quality'] }),
+        createApplicationFirePerimeters({
+          source: sources['fire-perimeters'],
+        }),
+        createApplicationGnssIntegrity({
+          source: sources['gnss-integrity'],
+        }),
+        createApplicationAlpr({ surface, source: sources.alpr }),
+        createApplicationStreetLevel({
+          surface,
+          sources: {
+            mapillary: sources.mapillary,
+            // Personal fork: Google Street View indoor views.
+            'gsv-indoor': sources['gsv-indoor'],
+          },
+          providers: streetLevelProviders,
+        }),
+        createApplicationRecordedVideo(),
+        ...createApplicationEarthEngineLayers(),
+        createApplicationGrid(),
+        createApplicationCustomCutouts(),
+        createApplicationWorldHistory(),
+        createApplicationWikipediaCoverage(),
+        createApplicationLocalities(),
+        createApplicationStreetAssets(),
+        createApplicationPlaces(),
+        createApplicationRoads(),
+        createApplicationWalkingTours(),
+        createApplicationProperty(),
+        satellites,
+        createApplicationLaunches({ source: sources.launches, satellites }),
+        createApplicationTraffic({ source: sources.traffic, surface }),
+        createApplicationCctv({ surface, source: sources.cctv }),
+        createApplicationRadio({ surface, source: sources.radio }),
+        createApplicationTransit({ surface, source: sources.transit }),
+        createApplicationBikeshare({ source: sources.bikeshare }),
+        createApplicationDirections({ source: sources.directions }),
+        createApplicationRecentImagery({ source: sources['recent-imagery'] }),
+        vessels,
+        installations,
+        createApplicationAwareness({
+          flights,
+          military,
+          vessels,
+          installations,
+        }),
+        createWindLayer({ feed: sources.wind, clock: weatherClock }),
+        createWeatherLayer({
+          feed: sources.weather,
+          id: 'weather-radar',
+          clock: weatherClock,
+        }),
+        createWeatherLayer({
+          feed: sources.weather,
+          id: 'weather-satellite',
+          clock: weatherClock,
+        }),
+        createWeatherLayer({
+          feed: sources.weather,
+          id: 'weather-lightning',
+          clock: weatherClock,
+        }),
+        createCyclonesLayer({ feed: sources.cyclones }),
+        ...createInfrastructureLayers(localGeoJsonServices),
+        ...createApplicationBaltimoreCameras(),
+        createApplicationCables({ source: sources.cables }),
+        createApplicationFirms({
+          surface,
+          id: 'local-firms',
+          name: 'FIRMS Active Fires',
+          icon: '▲',
+          source: 'NASA FIRMS · LIVE',
+          feed: sources.firms,
+        }),
+      ],
+      metadata,
+    );
+    return Object.freeze({
+      ...catalog,
+      getSourceAvailability: sourceComposition.createAvailabilityLookup(
+        catalog.layers,
+      ),
+      militaryRegistry,
+      surface,
+      weatherClock,
+    });
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

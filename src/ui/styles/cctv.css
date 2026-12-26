@@ -1,0 +1,1176 @@
+/* ── CCTV Panel ─────────────────────────────── */
+#cctv-panel {
+  --panel-expanded-width: 360px;
+  position: fixed;
+  top: var(--left-stack-top);
+  left: var(--left-stack-x);
+  right: auto;
+  bottom: auto;
+  z-index: 100;
+  width: var(--panel-expanded-width);
+  max-height: calc(100vh - 24px);
+}
+
+#cctv-panel .panel-glow {
+  position: absolute;
+  inset: -18px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 212, 255, 0.16) 0%,
+    transparent 65%
+  );
+  filter: blur(16px);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.cctv-panel-inner {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 212, 255, 0.46) rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+.cctv-panel-inner::-webkit-scrollbar {
+  width: 8px;
+}
+
+.cctv-panel-inner::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+
+.cctv-panel-inner::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 212, 255, 0.6),
+    rgba(0, 212, 255, 0.28)
+  );
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  border-radius: 999px;
+}
+
+.cctv-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+/* Personal fork: screenshot-safe mode (ui/cctvScreenshotSafe.js). */
+.cctv-screenshot-safe {
+  align-items: center;
+}
+
+.cctv-windy-note {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+/* Personal fork: outside English the camera search box, which stands where
+   upstream's camera select stood, takes its own row above PREV / NEXT like
+   the select does, so its longer placeholder is not cut off; and the HIDE
+   WINDY note drops under its button instead of squeezing it (upstream wraps
+   .cctv-controls under es only). */
+html:not([lang='en']) .cctv-controls:has(#cctv-camera-search),
+html:not([lang='en']) .cctv-screenshot-safe {
+  flex-wrap: wrap;
+}
+
+html:not([lang='en']) #cctv-camera-search {
+  flex: 1 1 100%;
+  order: -1;
+}
+
+/* Recorded video rows: three translated tags (ABOUT, LANDMARK and a kind in
+   a landmark's list) leave the title too little room in the narrow panel;
+   below this width the tags drop under the title instead. */
+html:not([lang='en']) .rv-row-title {
+  min-width: 96px;
+}
+
+/* Spanish labels overflow the nowrap .scene-btn row of the fixed-width
+   panel; wrap the row under es only, English stays as is. */
+html[lang='es'] .cctv-controls {
+  flex-wrap: wrap;
+}
+
+/* A label longer than its button wraps inside it, not past the panel edge. */
+html:not([lang='en']) .cctv-controls .scene-btn {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.cctv-calibration-block {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  padding: 8px 9px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cctv-calibration-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.cctv-calibration-header .cctv-summary-label {
+  margin: 0;
+}
+
+/* Click-to-edit effective-pose readout (viewshed/gizmo design §3d): compact
+   value chips replace the seven offset sliders. */
+.cctv-cal-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cctv-cal-value {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  color: #91edff;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  padding: 4px 7px;
+  cursor: text;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.cctv-cal-value:hover:not(:disabled) {
+  border-color: rgba(0, 212, 255, 0.45);
+  background: rgba(0, 212, 255, 0.08);
+}
+
+.cctv-cal-input {
+  width: 58px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  color: var(--text-primary);
+  background: rgba(0, 212, 255, 0.1);
+  border: 1px solid rgba(0, 212, 255, 0.5);
+  border-radius: 4px;
+  padding: 1px 3px;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.cctv-cal-input::-webkit-outer-spin-button,
+.cctv-cal-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cctv-calibration-actions {
+  margin-top: 8px;
+}
+
+#cctv-panel input:disabled,
+#cctv-panel button:disabled,
+#cctv-panel select:disabled {
+  opacity: 0.45;
+}
+
+#cctv-camera-select {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  color: var(--text-primary);
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+
+#cctv-camera-select:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+#cctv-camera-select:disabled {
+  opacity: 0.45;
+}
+
+#cctv-enable-btn.active,
+#cctv-coverage-btn.active,
+#cctv-auto-hop-btn.active,
+#cctv-projection-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0, 212, 255, 0.14);
+}
+
+#cctv-quality-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 90px;
+  padding: 6px 8px;
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8fe7ff;
+  background: rgba(0, 212, 255, 0.08);
+  text-transform: uppercase;
+}
+
+/* CAL badge states (cctv-v2 §3b, amended by LOCKED §9.2 — panel-only, no
+   in-world tint). Three visually distinct states: calibrated / curated /
+   raw-prior. */
+#cctv-quality-chip[data-cal-badge='calibrated'] {
+  color: #adffbf;
+  border-color: rgba(141, 255, 135, 0.42);
+  background: rgba(141, 255, 135, 0.12);
+}
+
+#cctv-quality-chip[data-cal-badge='curated'] {
+  color: #ffe6a2;
+  border-color: rgba(255, 217, 122, 0.35);
+  background: rgba(255, 217, 122, 0.1);
+}
+
+/* Unsaved live edits (save-gated persistence, viewshed design §3e). */
+#cctv-quality-chip[data-cal-badge='edited'] {
+  color: #ffd08a;
+  border-color: rgba(255, 176, 82, 0.5);
+  background: rgba(255, 176, 82, 0.14);
+}
+
+.cctv-frame-wrap {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(0, 244, 255, 0.09),
+      transparent 44%
+    ),
+    linear-gradient(180deg, rgba(8, 14, 19, 0.88), rgba(4, 7, 11, 0.96));
+  min-height: 150px;
+  /* .cctv-panel-inner is a scrolling column flex container, so the default
+     flex-shrink:1 squeezed this wrap down to its 150px floor while the 16:9
+     image inside is taller — and the wrap is overflow:hidden, which clipped
+     the bottom of the frame right back off. Never shrink the preview. */
+  flex-shrink: 0;
+}
+
+/* Lightweight loading shimmer while the active frame is fetching */
+.cctv-frame-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 24%,
+    rgba(0, 212, 255, 0.08) 44%,
+    rgba(170, 244, 255, 0.14) 50%,
+    rgba(0, 212, 255, 0.08) 56%,
+    transparent 76%
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.cctv-frame-wrap.loading::after {
+  opacity: 1;
+  animation: cctv-frame-shimmer 1.4s linear infinite;
+}
+
+/* "Acquiring" caption only when no previous frame is showing underneath.
+   The text lives in the markup (data-i18n) so it is translated. */
+.cctv-frame-caption {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 2.2px;
+  color: rgba(145, 237, 255, 0.62);
+  pointer-events: none;
+}
+
+.cctv-frame-wrap.loading:not(.has-frame) .cctv-frame-caption {
+  display: flex;
+}
+
+@keyframes cctv-frame-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+#cctv-frame {
+  width: 100%;
+  /* A fixed 16:9 box with the frame CONTAINED inside it. Providers burn their
+     timestamp into a corner (TfL top-left, Austin bottom-left) and the old
+     150px-tall box was ~2.2:1, so object-fit: cover ate ~18px off the top and
+     bottom — exactly where those stamps live (owner field test 2026-07-31).
+     Sources are not all 16:9 either (a TfL frame measures 352x288), so
+     `contain` is what actually guarantees nothing is cut; the ratio just keeps
+     the panel height stable as you switch cameras. */
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+#cctv-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+#cctv-frame.active {
+  opacity: 1;
+}
+
+#cctv-video:not([hidden]) {
+  opacity: 1;
+}
+
+#cctv-frame[hidden],
+#cctv-video[hidden] {
+  display: none;
+}
+
+#cctv-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+/* Personal fork: a camera without a pose (embed, still, link: see
+   ui/cctvPanelKind.js) shows its local time on a second meta line and hides
+   the calibration block, the pose readouts, SAVE/RESET CAL, the CAL badge and
+   PROJECTION. */
+#cctv-panel[data-camera-kind] #cctv-meta {
+  white-space: pre-line;
+}
+
+#cctv-panel[data-camera-kind] .cctv-calibration-block,
+#cctv-panel[data-camera-kind] .cctv-controls:has(#cctv-projection-btn) {
+  display: none;
+}
+
+#cctv-source-badge {
+  align-self: flex-start;
+  border: 1px solid rgba(0, 212, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(0, 212, 255, 0.09);
+  color: #9defff;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 1.3px;
+  padding: 4px 8px;
+}
+
+#cctv-source-badge[data-frame-state='loading'] {
+  color: #ffe59b;
+  border-color: rgba(255, 205, 92, 0.45);
+  background: rgba(255, 205, 92, 0.1);
+}
+
+#cctv-source-badge[data-frame-state='error'] {
+  color: #ffb0b0;
+  border-color: rgba(255, 102, 102, 0.5);
+  background: rgba(255, 72, 72, 0.11);
+}
+
+.cctv-summary-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 1.7px;
+  color: var(--text-dim);
+}
+
+#cctv-summary {
+  min-height: 38px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  line-height: 1.45;
+  color: #a8f7ff;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.18);
+}
+
+/* Personal fork: an operator's YouTube stream in its own player (cctvEmbed.js). */
+.cctv-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.cctv-frame-wrap.has-embed::before,
+.cctv-frame-wrap.has-embed::after {
+  content: none;
+}
+
+/* Personal fork: the operator's page for a linked or display-only webcam. */
+.cctv-operator-link {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--accent, #00d4ff);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+.cctv-operator-link:hover {
+  color: #ffffff;
+}
+
+.cctv-operator-link[hidden] {
+  display: none;
+}
+
+/* Personal fork: the nearest-first camera picker (cctvCameraList.js). */
+#cctv-camera-search {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  color: var(--text-primary);
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+#cctv-camera-search:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
+#cctv-camera-search:disabled {
+  opacity: 0.45;
+}
+
+.cctv-camera-list {
+  position: relative;
+  max-height: 168px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+}
+
+.cctv-camera-list::after {
+  content: attr(data-summary);
+  position: sticky;
+  bottom: 0;
+  display: block;
+  padding: 2px 8px;
+  text-align: right;
+  color: var(--text-secondary);
+  background: rgba(4, 7, 11, 0.9);
+}
+
+.cctv-camera-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.cctv-camera-row:hover,
+.cctv-camera-row.highlight {
+  background: rgba(0, 212, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.cctv-camera-row.active {
+  color: var(--accent, #00d4ff);
+}
+
+.cctv-camera-row.empty {
+  cursor: default;
+  justify-content: center;
+}
+
+.cctv-camera-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cctv-camera-row-text mark {
+  background: none;
+  color: var(--accent, #00d4ff);
+  font-weight: 700;
+}
+
+.cctv-camera-row-meta {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+/* Personal fork: the featured-cam review queue (cctvPending.js). */
+.cctv-pending[hidden] {
+  display: none;
+}
+
+.cctv-pending > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.cctv-pending > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cctv-pending > summary::before {
+  content: '▸ ';
+}
+
+.cctv-pending[open] > summary::before {
+  content: '▾ ';
+}
+
+.cctv-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cctv-pending-card {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cctv-pending-thumb {
+  width: 72px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cctv-pending-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.cctv-pending-title {
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cctv-pending-title:hover {
+  color: var(--accent, #00d4ff);
+}
+
+.cctv-pending-place {
+  color: var(--accent, #00d4ff);
+  overflow-wrap: anywhere;
+}
+
+/* Personal fork: why the placement rule left this stream for a person. */
+.cctv-pending-why {
+  color: #ffd166;
+  overflow-wrap: anywhere;
+}
+
+.cctv-pending-actions .scene-btn,
+.cctv-pending-editor .scene-btn {
+  padding: 3px 8px;
+  font-size: 9px;
+}
+
+.cctv-pending-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cctv-pending-editor[hidden] {
+  display: none;
+}
+
+.cctv-pending-input,
+.cctv-pending-precision {
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  color: var(--text-primary);
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.cctv-pending-input {
+  flex: 1 1 100%;
+}
+
+.cctv-pending-precision {
+  flex: 1 1 auto;
+}
+
+/* Personal fork: the SOURCES readout (cctvSources.js). */
+.cctv-sources > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.cctv-sources > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cctv-sources > summary::before {
+  content: '▸ ';
+}
+
+.cctv-sources[open] > summary::before {
+  content: '▾ ';
+}
+
+.cctv-sources-quota,
+.cctv-sources-list {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.cctv-sources-quota {
+  margin-bottom: 4px;
+  color: var(--accent, #00d4ff);
+  overflow-wrap: anywhere;
+}
+
+.cctv-sources-list {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.cctv-sources-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.cctv-sources-name {
+  color: var(--text-primary);
+}
+
+.cctv-sources-row.is-off .cctv-sources-name {
+  color: var(--text-secondary);
+}
+
+.cctv-sources-row.is-error .cctv-sources-name {
+  color: #ff8a65;
+}
+
+.cctv-sources-counts {
+  text-align: right;
+}
+
+.cctv-sources-error {
+  flex-basis: 100%;
+  color: #ff8a65;
+  overflow-wrap: anywhere;
+}
+
+/* Tighter calibration chips keep the seven values to two rows, so
+   SAVE / RESET stay in view. */
+html:not([lang='en']) .cctv-cal-readout {
+  gap: 4px;
+}
+
+html:not([lang='en']) .cctv-cal-value {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  padding: 4px;
+}
+
+html:not([lang='en']) #cctv-camera-select {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* The camera name gets its own row; PREV / NEXT share the row below it. */
+html:not([lang='en']) .cctv-controls:has(#cctv-camera-select) {
+  flex-wrap: wrap;
+}
+
+html:not([lang='en']) #cctv-camera-select {
+  flex: 1 1 100%;
+  order: -1;
+}
+
+/* Personal fork: the Recorded Video layer's floating player (src/layers/recordedVideo/player.js). */
+.recorded-video-player {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  z-index: 60;
+  width: min(420px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(4, 7, 11, 0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.recorded-video-player-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recorded-video-player-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 10px;
+}
+
+.recorded-video-player-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.recorded-video-player-close:hover {
+  color: var(--text-primary);
+}
+
+.recorded-video-player-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 6px;
+  background: #000;
+}
+
+.recorded-video-player-caption {
+  overflow-wrap: anywhere;
+}
+
+.recorded-video-player-link {
+  align-self: flex-start;
+  color: var(--accent, #00d4ff);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+
+.recorded-video-player-mentions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.recorded-video-player-mentions-head {
+  color: var(--text-secondary);
+}
+
+.recorded-video-player-mention {
+  padding: 0 5px;
+  border: 1px solid #7ee787;
+  border-radius: 3px;
+  background: transparent;
+  color: #7ee787;
+  font: inherit;
+  cursor: pointer;
+}
+
+.recorded-video-player-mention:hover,
+.recorded-video-player-mention:focus-visible {
+  background: rgba(126, 231, 135, 0.15);
+  outline: none;
+}
+
+/* A landmark's videos in the player: ‹ n of N › and the list to switch. */
+.recorded-video-player-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recorded-video-player-step {
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.recorded-video-player-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.recorded-video-player-position {
+  color: rgba(255, 255, 255, 0.6);
+}
+.recorded-video-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 150px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.recorded-video-player-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 3px 6px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recorded-video-player-item:hover,
+.recorded-video-player-item:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  outline: none;
+}
+.recorded-video-player-item[aria-current='true'] {
+  border-left-color: #7ee787;
+  background: rgba(126, 231, 135, 0.1);
+}
+.recorded-video-player-item-details {
+  color: rgba(255, 255, 255, 0.55);
+}
+/* A brief notice: inside the player, or alone in its place. */
+.recorded-video-player-notice {
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 177, 74, 0.55);
+  border-radius: 5px;
+  background: rgba(40, 24, 4, 0.92);
+  color: #ffcf8a;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+.recorded-video-player-notice.is-alone {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Personal fork: the RECORDED VIDEO block (recordedVideoPanel.js). */
+.rv-block[hidden] {
+  display: none;
+}
+
+.rv-block > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.rv-block > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rv-block > summary::before {
+  content: '▸ ';
+}
+
+.rv-block[open] > summary::before {
+  content: '▾ ';
+}
+
+.rv-counts,
+.rv-budget,
+.rv-status {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.rv-counts {
+  color: var(--accent, #00d4ff);
+}
+
+.rv-tools {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.rv-tools input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  color: var(--text-primary);
+  padding: 5px 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.rv-tools .scene-btn {
+  padding: 3px 8px;
+  font-size: 9px;
+}
+
+.rv-list {
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+
+.rv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.rv-row:hover,
+.rv-row:focus-visible {
+  background: rgba(0, 212, 255, 0.1);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.rv-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.rv-row-details {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.rv-tag {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 8px;
+}
+
+.rv-tag + .rv-tag {
+  margin-left: 3px;
+}
+
+.rv-tag.is-site {
+  color: #7ee787;
+}
+
+.rv-tag.is-area {
+  color: #ffd166;
+}
+
+.rv-tag.is-region {
+  color: var(--text-secondary);
+}
+
+.rv-tag.is-wikidata {
+  color: #ffd166;
+}
+
+.rv-tag.is-geotag {
+  color: #ff5d73;
+}
+
+.rv-tag.is-about,
+.rv-tag.is-landmark {
+  color: #7ee787;
+}
+
+.rv-tag-kind {
+  color: var(--text-secondary);
+  border-style: dashed;
+}
+
+.rv-landmarks[hidden] {
+  display: none;
+}
+
+.rv-section-head {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  color: #7ee787;
+}
+
+.rv-landmark-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 4px;
+  border: 1px solid rgba(126, 231, 135, 0.18);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+
+.rv-landmark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.rv-landmark:hover,
+.rv-landmark:focus-visible,
+.rv-landmark.is-selected {
+  background: rgba(126, 231, 135, 0.1);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.rv-landmark-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.rv-landmark-name::before {
+  content: '◇ ';
+  color: #7ee787;
+}
+
+.rv-landmark-state {
+  font-size: 8px;
+  color: var(--text-secondary);
+}
+
+.rv-landmark.is-asked .rv-landmark-state {
+  color: #7ee787;
+}
+
+.rv-landmark-videos {
+  padding-left: 10px;
+  border-left: 2px solid rgba(126, 231, 135, 0.35);
+  margin: 0 0 4px 8px;
+}
+
+.rv-landmark-more {
+  margin: 3px 8px;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rv-landmark-none {
+  padding: 4px 8px;
+  color: var(--text-secondary);
+}
