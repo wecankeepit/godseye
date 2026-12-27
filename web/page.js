@@ -3,6 +3,7 @@
  * server of your own.
  */
 import { startSite } from './wikiware/site.js';
+import { BLOOMWINNOW } from './wikiware/account.js';
 import shown from './layers.json';
 
 const here = new Set(shown);
@@ -66,6 +67,8 @@ if (__SITE__.server) {
     server: __SITE__.server,
     room: 'site',
     answers: 'box',
+    // Bloomwinnow answers only sites it knows.
+    ...(__SITE__.bloomwinnow ? { gateway: BLOOMWINNOW } : {}),
     protect: [
       '#cesiumContainer',
       '#cesium-credits',

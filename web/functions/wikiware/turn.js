@@ -22,6 +22,7 @@
  */
 const { randomUUID } = require("crypto");
 const { parseJson } = require("./json");
+const { viaBrowser } = require("./plans");
 let jsonrepair = null;   // mends more than json.js can, where the site has it
 try { ({ jsonrepair } = require("jsonrepair")); } catch (_) { /* not there */ }
 
@@ -106,7 +107,15 @@ function buildPrompt({ messages, instructions, context = [], files = [], web = n
     ].filter(Boolean).join("\n\n");
 }
 
-async function answerTurn(turn, ask) {
+/** One turn. With viaBrowser()'s ask (plans.js) it may end in { ask, kept } instead: a prompt for the browser to take along. */
+function answerTurn(turn, ask) {
+    if (!ask.kept) return goThrough(turn, ask);
+    // A program of theirs may have searched the web itself, so what it says it found is not held against it.
+    const web = turn.web && { ...turn.web, look: ask.once("look", turn.web.look), unfounded: null };
+    return ask.carry(() => goThrough({ ...turn, web, open: turn.open && ask.once("open", turn.open) }, ask));
+}
+
+async function goThrough(turn, ask) {
     const { open = null, web = null, extra, opened: given = "" } = turn;
     const names = [], session = randomUUID(), rounds = web ? WEB_ROUNDS : ROUNDS, found = web && turn.pictures && web.pictures ? [] : null;
     let opened = given, cost = null, again = false, told = "", outside = false;
@@ -174,4 +183,4 @@ function openedFile(name, body, most) {
     return `<opened name=${JSON.stringify(name)}${body.length > most ? ' cut="true"' : ""}>\n${body.slice(0, most)}\n</opened>`;
 }
 
-module.exports = { answerTurn, readAnswer, buildPrompt, openedFile, text, CSS, LATER, READ, PICTURES };
+module.exports = { answerTurn, viaBrowser, readAnswer, buildPrompt, openedFile, text, CSS, LATER, READ, PICTURES };

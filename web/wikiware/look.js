@@ -200,7 +200,7 @@ function contrastOf(el) {
   return ink[3] < 77 ? 1 : apart(ink, groundOf(el).colors);
 }
 
-/** Every part with words of its own that can be seen, and how far they stand out. `host` is left out. */
+/** Every part with words of its own that can be seen, every icon in the color of the letters around it, and how far they stand out. `host` is left out. */
 function wordsOf(host = null) {
   const found = new Map(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node && found.size < 1500; node = walk.nextNode()) {
@@ -208,22 +208,51 @@ function wordsOf(host = null) {
     if (!node.data.trim() || !el || found.has(el) || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) || (host && host.contains(el)) || !el.getClientRects().length) continue;
     found.set(el, contrastOf(el));
   }
+  for (const icon of [...document.querySelectorAll('svg')].slice(0, 300)) {
+    if ((host && host.contains(icon)) || !icon.getClientRects().length) continue;
+    const { color } = getComputedStyle(icon);
+    if ([icon, ...icon.querySelectorAll('*')].slice(0, 20).some((s) => { const { stroke, fill } = getComputedStyle(s); return stroke === color || (fill === color && fill !== 'rgb(0, 0, 0)'); })) found.set(icon, contrastOf(icon));
+  }
   return found;
+}
+/** The exact place of a part, where others share its name. */
+function place(el) {
+  const steps = [];
+  for (let up = el; up && up !== document.body; up = up.parentElement) {
+    if (up.id) { steps.unshift(`#${CSS.escape(up.id)}`); break; }
+    steps.unshift(`${up.tagName.toLowerCase()}:nth-child(${[...up.parentElement.children].indexOf(up) + 1})`);
+  }
+  return steps.join('>');
+}
+/** The same CSS, its rules about `el` or what is in it kept to that one part: a page often gives many parts one name. */
+function narrow(css, el) {
+  const sheet = new CSSStyleSheet(), at = place(el);
+  sheet.replaceSync(css);
+  const walk = (rules) => { for (const rule of rules) {
+    if (!rule.selectorText) { if (rule.cssRules) walk(rule.cssRules); continue; }
+    const parts = selectors(rule.selectorText);
+    if (!parts) continue;
+    rule.selectorText = parts.map(([s, pseudo]) => {
+      const all = [...document.querySelectorAll(s || '*')], here = all.filter((e) => el.contains(e));
+      return `${s}${here.length && here.length < all.length ? `:is(${at},${at} *)` : ''}${pseudo}` || '*';
+    }).join(',');
+  } };
+  walk(sheet.cssRules);
+  return [...sheet.cssRules].map((rule) => rule.cssText).join('\n');
+}
+/** What the page looks like, as one text: the same before and after a change that can't be seen. */
+function looks(host = null) {
+  const props = ['color', 'backgroundColor', 'backgroundImage', 'borderColor', 'borderWidth', 'borderStyle', 'borderRadius', 'boxShadow', 'textShadow', 'outline', 'opacity', 'transform', 'filter', 'fontSize', 'fontFamily', 'fontWeight',
+    'fontStyle', 'textDecoration', 'textTransform', 'letterSpacing', 'textAlign', 'visibility', 'fill', 'stroke', 'content'];
+  const of = (el, pseudo) => { const s = getComputedStyle(el, pseudo); return props.map((p) => s[p]).join(); };
+  const seen = [...document.body.querySelectorAll('*')].filter((el) => !(host && host.contains(el)) && el.localName !== 'wikiware-answers' && el.getClientRects().length).slice(0, 1500);
+  return [document.documentElement, document.body, ...seen].map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) + of(el) + of(el, '::before') + of(el, '::after'); }).join('\n');
 }
 const FAINT = 3;
 /** Rules that give letters a readable ink again where a change put a ground behind them that they can't be read on. `before` is wordsOf
  *  without the change; what was faint then is the page's own business. '' when nothing is wrong. */
 function inksFor(before, host = null) {
   const name = (el) => `${el.tagName.toLowerCase()}${[...el.classList].slice(0, 4).map((c) => `.${CSS.escape(c)}`).join('')}`;
-  // Its exact place, for a part whose name others share that stand on another ground.
-  const place = (el) => {
-    const steps = [];
-    for (let up = el; up && up !== document.body; up = up.parentElement) {
-      if (up.id) { steps.unshift(`#${CSS.escape(up.id)}`); break; }
-      steps.unshift(`${up.tagName.toLowerCase()}:nth-child(${[...up.parentElement.children].indexOf(up) + 1})`);
-    }
-    return steps.join('>');
-  };
   const rules = new Set();
   for (const [el, now] of wordsOf(host)) {
     if (now >= FAINT || !(before.get(el) >= FAINT)) continue;
@@ -235,6 +264,16 @@ function inksFor(before, host = null) {
     if (rules.size >= 40) break;
   }
   return [...rules].join('\n');
+}
+
+/** Whether a rule of this CSS is about `el`, or something in it. */
+function reaches(css, el) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  const about = (rule) => rule.selectorText
+    ? rule.selectorText.split(/,(?![^(]*\))/).some((s) => { try { s = s.replace(/::?(?:before|after|hover|focus|active|focus-visible|focus-within|placeholder|marker|first-letter|first-line)\b/g, '') || '*'; return el.matches(s) || !!el.querySelector(s); } catch { return true; } })
+    : [...(rule.cssRules || [])].some(about);
+  return [...sheet.cssRules].some(about);
 }
 
 /** How well each element that must stay can be seen and used now: before a change and after it, for `lost`. */
@@ -278,4 +317,4 @@ function lost(before, after, { firm = false, scroll = false } = {}) {
   });
 }
 
-export { CONTROLS, safeRules, lineOf, outline, measure, lost, inkOf, wordsOf, inksFor };
+export { CONTROLS, safeRules, lineOf, outline, measure, lost, inkOf, wordsOf, inksFor, reaches, narrow, looks, groundOf };

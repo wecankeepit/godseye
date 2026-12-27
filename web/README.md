@@ -30,6 +30,7 @@ run `npx firebase-tools deploy`. A new function gets its address at the first de
 build again, and deploy again.
 
 Without a `gateway` in `site.json` the prompt box has no free AI. Visitors can still use their own OpenRouter account.
+With `"bloomwinnow": true` the box also offers Bloomwinnow, which asks subscriptions a visitor already has; it answers only sites on its list.
 
 The sources are run by volunteers and public agencies for everybody. `functions/data.src.mjs` lets the web host keep
 their answers, so that many visitors ask them once. Please leave that on.

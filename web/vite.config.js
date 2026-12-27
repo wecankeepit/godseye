@@ -95,7 +95,10 @@ export default defineConfig(({ command }) => {
     envDir: fileURLToPath(new URL('./functions/no-env', import.meta.url)),
     define: {
       ...config.define,
-      __SITE__: JSON.stringify({ server: site.server }),
+      __SITE__: JSON.stringify({
+        server: site.server,
+        bloomwinnow: Boolean(site.bloomwinnow),
+      }),
     },
     build: {
       ...config.build,

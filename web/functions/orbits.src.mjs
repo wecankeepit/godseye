@@ -1,8 +1,9 @@
 /**
  * Satellite orbits from CelesTrak, for a public site. CelesTrak updates them every two hours, asks to be asked once per
  * update, and closes its door to addresses that ask more or go on after an error. A function shares its address with
- * strangers and forgets everything when it stops, so the last copy is kept in the database, one try is made at a time,
- * and between two tries lies half an hour. An orbit some hours old still puts a satellite in the right place.
+ * strangers, whom CelesTrak may have shut out, and forgets everything when it stops. So the last copy is kept in the
+ * database, where a computer of your own can also put one each day. The function asks by itself only when that copy is
+ * over a day old, and then once an hour. An orbit a day old still puts a satellite in the right place.
  */
 import { readFile } from 'node:fs/promises';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -10,9 +11,9 @@ import { celestrakTleUrl } from '../../src/data/spaceProviderRequests.js';
 import { GROUPS } from './orbits.groups.mjs';
 import site from '../site.json';
 
-const FRESH = 3 * 3_600_000;
-const STALE = 12 * 3_600_000;
-const APART = 1_800_000;
+const FRESH = 26 * 3_600_000;
+const STALE = 50 * 3_600_000;
+const APART = 3_600_000;
 const PART = 900_000; // the database takes a megabyte at a time
 
 const mine = new Map();
@@ -94,7 +95,7 @@ async function find(group) {
   if (!entry || Date.now() - entry.at >= FRESH) {
     try {
       if (await turn(kept, group)) {
-        entry = await ask(group, entry ? 8000 : 20_000);
+        entry = await ask(group, entry ? 4000 : 20_000);
         if (kept) await save(kept, group, entry);
       }
     } catch (error) {
