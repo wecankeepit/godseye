@@ -101,6 +101,7 @@ async function look(names, options = {}) {
    A small free model may write "I looked it up" and an address it made up, with a wrong answer, or turn a question away as none of the
    site's business. The server knows what was looked up and which addresses were given, so it need not take the model's word. */
 const LOOKED = /\bsearch results\b|\bI(?:['\u2019]ve| have| just)? (?:searched|looked (?:it|this|that|up|online)|found online|checked online)\b|\baccording to (?:a |the |my )?(?:web|online|internet|search)\b/i;
+const WOULD = /\b(?:I(?:['\u2019]d| would| will|['\u2019]ll)? (?:need|have) to|I['\u2019]ll|let me) (?:first )?(?:look (?:it|this|that|up)|search|check online)\b/i;
 const TURNED_AWAY = /\b(?:outside|beyond)\b[^.!?\n]{0,30}\b(?:scope|expertise|purview)\b|\bnot (?:within|in) (?:the|my) scope\b/i;
 const LOOK_NOW = 'Look it up now: answer with only {"read": ["search: <words>"]}.';
 const bare = (x) => String(x).replace(/&amp;/g, "&").replace(/https?:\/\/(?:www\.)?/gi, "").toLowerCase();
@@ -115,6 +116,7 @@ function unfounded(reply, seen, looked) {
     if (address) return { problem: `Your answer names ${address.slice(0, 200)}, and nobody gave you that address. ${looked ? "Name only addresses from what was looked up, copied exactly." : LOOK_NOW}` };
     if (looked) return null;
     if (LOOKED.test(reply)) return { problem: `Your answer says that something was looked up, and nothing was. ${LOOK_NOW}` };
+    if (WOULD.test(reply) && reply.length < 600) return { away: true, problem: `Your answer only says that it could be looked up. ${LOOK_NOW}` };
     return TURNED_AWAY.test(reply) ? { away: true, problem: `A question about anything may be answered here. ${LOOK_NOW}` } : null;
 }
 /** The same words without the addresses that nobody gave. */

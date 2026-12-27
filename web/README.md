@@ -11,6 +11,7 @@ looks, in their own browser.
 | `here.js`, `sources.json`            | which addresses of the app's server exist here; the others are answered in the browser       |
 | `vite.config.js`, `build.mjs`        | the build. It reads no `.env`, so no key can end up in the page                              |
 | `functions/data.src.mjs`             | the app's own provider code for the free sources, with a list of the only hosts it may reach |
+| `orbits.mjs`, `functions/orbits.*`   | satellite orbits: a copy goes along with each build, and the newest is kept in the database  |
 | `functions/wikiware/`, `wikiware/`   | the prompt box                                                                               |
 | `functions/wikiware.settings.js`     | what the prompt box knows about the site                                                     |
 

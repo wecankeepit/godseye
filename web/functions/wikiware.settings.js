@@ -38,7 +38,7 @@ vision, FLIR, anime, noir, snow) in the dock at the bottom; round buttons at the
 You can't move the globe or switch layers yourself; say where the visitor finds it. \
 The readouts among the page's words tell what is in view: LAT and LON of its middle, ALT, the SUMMARY line, and which layers are ON.`,
     look: 'The globe is one canvas, which style rules can only filter as a whole (#cesiumContainer). The panels take style rules like any page. \
-Their titles are .panel-title and .location-toolbar-label, the headings in the layer list .data-layer-group-heading, its rows .data-toggle-row, and the frames \
+Their titles are .panel-title, .pp-header-label and .location-toolbar-label, the headings in the layer list .data-layer-group-heading, its rows .data-toggle-row, and the frames \
 #data-panel, #scene-panel, #control-panel, #location-bar and #global-context-panel. All stand on near black, so a color for a panel means its titles, lines and borders, not its ground. \
 Everything but the panels lies over the globe with nothing behind it: a ground on body, html or a part that fills the window hides the globe.',
   },

@@ -9,6 +9,7 @@
 import os from 'node:os';
 // Path, and how many seconds the web host may keep an answer.
 import sources from '../sources.json';
+import { orbits } from './orbits.src.mjs';
 
 const KEPT = Object.entries(sources);
 
@@ -56,7 +57,7 @@ const [
   { openSkyProxy },
   { adsbLolProxy },
   { adsbdbProxy },
-  { celestrakProxy, rocketLaunchesProxy },
+  { rocketLaunchesProxy },
   { cycloneProxy },
   { weatherProxy },
   { radioBrowserProxy },
@@ -82,7 +83,6 @@ for (const provider of [
   openSkyProxy(),
   adsbLolProxy(),
   adsbdbProxy(),
-  celestrakProxy(),
   rocketLaunchesProxy(),
   cycloneProxy(),
   weatherProxy(),
@@ -93,6 +93,7 @@ for (const provider of [
   terrainHeightsProxy(),
 ])
   provider.configureServer({ middlewares });
+routes.push({ path: '/api/celestrak', handler: orbits });
 // The longest path first.
 routes.sort((a, b) => b.path.length - a.path.length);
 
@@ -118,8 +119,10 @@ function keep(res, seconds) {
       !/stale/i.test(
         String(own['X-OpenSky-Cache'] ?? own['X-Feed-Cache'] ?? ''),
       );
+    // An old copy of the orbits is good to have, and asked for again soon.
+    const span = own['X-Kept-Copy'] === 'old' ? 900 : seconds;
     own['Cache-Control'] = good
-      ? `public, max-age=0, s-maxage=${seconds}`
+      ? `public, max-age=0, s-maxage=${span}`
       : 'no-store';
     return write.call(this, status, own);
   };

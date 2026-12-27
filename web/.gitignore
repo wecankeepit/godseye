@@ -4,3 +4,4 @@ functions/data.mjs
 functions/site.json
 functions/.env
 .firebase/
+functions/orbits/

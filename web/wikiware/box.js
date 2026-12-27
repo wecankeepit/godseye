@@ -316,12 +316,17 @@ function mount(options) {
     const placed = wear([...state.changes, change], STILL);
     // A model that colors the ground often forgets the letters on it, and says that they can be read.
     if (change.css) {
-      const inks = inksFor(legible, host), faint = () => [...wordsOf(host)].filter(([el, now]) => now < 3 && legible.get(el) >= 3).length;
-      if (inks) {
-        const css = change.css, was = faint();
-        change.css = `${css}\n${inks}`; wear([...state.changes, change], STILL);
-        if (faint() >= was) { change.css = css; wear([...state.changes, change], STILL); }
+      const faint = () => [...wordsOf(host)].filter(([el, now]) => now < 3 && legible.get(el) >= 3).length;
+      // A few rounds: a new ink is inherited, by parts on another ground too, which then need their own.
+      let best = change.css, least = faint();
+      for (let round = 0; round < 3 && least; round++) {
+        const inks = inksFor(legible, host);
+        if (!inks) break;
+        change.css = `${change.css}\n${inks}`; wear([...state.changes, change], STILL);
+        const now = faint();
+        if (now < least) { best = change.css; least = now; }
       }
+      if (change.css !== best) { change.css = best; wear([...state.changes, change], STILL); }
     }
     const nowhere = !change.css && !change.own && change.pictures && placed <= count(state.changes);
     // Pictures take room, so what stands below them may move down.

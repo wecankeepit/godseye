@@ -215,12 +215,23 @@ const FAINT = 3;
  *  without the change; what was faint then is the page's own business. '' when nothing is wrong. */
 function inksFor(before, host = null) {
   const name = (el) => `${el.tagName.toLowerCase()}${[...el.classList].slice(0, 4).map((c) => `.${CSS.escape(c)}`).join('')}`;
+  // Its exact place, for a part whose name others share that stand on another ground.
+  const place = (el) => {
+    const steps = [];
+    for (let up = el; up && up !== document.body; up = up.parentElement) {
+      if (up.id) { steps.unshift(`#${CSS.escape(up.id)}`); break; }
+      steps.unshift(`${up.tagName.toLowerCase()}:nth-child(${[...up.parentElement.children].indexOf(up) + 1})`);
+    }
+    return steps.join('>');
+  };
   const rules = new Set();
   for (const [el, now] of wordsOf(host)) {
     if (now >= FAINT || !(before.get(el) >= FAINT)) continue;
     const { from, colors } = groundOf(el);
-    const ink = apart([17, 17, 17], colors) >= apart([255, 255, 255], colors) ? '#111' : '#fff';
-    rules.add(`${from && from !== el && from !== document.body && from !== document.documentElement ? `${name(from)} ` : ''}${name(el)}{color:${ink}}`);
+    const dark = apart([17, 17, 17], colors) >= apart([255, 255, 255], colors), ink = dark ? [17, 17, 17] : [255, 255, 255];
+    const all = `${from && from !== el && from !== document.body && from !== document.documentElement ? `${name(from)} ` : ''}${name(el)}`;
+    const spoils = [...document.querySelectorAll(all)].some((other) => other !== el && apart(ink, groundOf(other).colors) < FAINT);
+    rules.add(`${spoils ? place(el) : all}{color:${dark ? '#111' : '#fff'}}`);
     if (rules.size >= 40) break;
   }
   return [...rules].join('\n');
