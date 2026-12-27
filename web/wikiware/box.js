@@ -46,7 +46,7 @@
  * Own kinds of change: `take(answer)` gives the checked fields of an answer that belong to the site, or null. They are kept with the
  * change. `wear(changes)` puts all that are on now on the page, before it returns.
  */
-import { safeRules, lineOf, outline, measure, lost, inkOf } from './look.js';
+import { safeRules, lineOf, outline, measure, lost, inkOf, wordsOf, inksFor } from './look.js';
 import { CREDIT, safePictures, pictureKeeper } from './pictures.js';
 
 const FILES = 4, FILE_CHARS = 60_000, KEPT = 40, LOW = 600;   // LOW: a window this low has no room for the page beside the open box
@@ -311,9 +311,18 @@ function mount(options) {
   const wear = (changes, still = '') => { if (own) own.wear(changes); paint.textContent = changes.map((c) => worn(c.css)).join('\n') + still; return pictures.show(changes.flatMap((c) => c.pictures || [])); };
   // Puts a change on; takes it off again if something protected got lost, or if its pictures found no place. Says why, or nothing.
   function tryOn(change) {
-    const before = guarded();
+    const before = guarded(), legible = wordsOf(host);
     const count = (changes) => changes.flatMap((c) => c.pictures || []).length;
     const placed = wear([...state.changes, change], STILL);
+    // A model that colors the ground often forgets the letters on it, and says that they can be read.
+    if (change.css) {
+      const inks = inksFor(legible, host), faint = () => [...wordsOf(host)].filter(([el, now]) => now < 3 && legible.get(el) >= 3).length;
+      if (inks) {
+        const css = change.css, was = faint();
+        change.css = `${css}\n${inks}`; wear([...state.changes, change], STILL);
+        if (faint() >= was) { change.css = css; wear([...state.changes, change], STILL); }
+      }
+    }
     const nowhere = !change.css && !change.own && change.pictures && placed <= count(state.changes);
     // Pictures take room, so what stands below them may move down.
     const broke = lost(before, guarded(), { scroll: !!change.pictures });

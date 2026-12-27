@@ -6,4 +6,6 @@ export function lineOf(el: Element, words?: Words, most?: number): string;
 export function outline(options?: { host?: Element | null; words?: Words; closed?: string; theme?: string }): string;
 export function measure(elements: Iterable<Element>, host?: Element | null): Measures;
 export function lost(before: Measures, after: Measures, options?: { firm?: boolean; scroll?: boolean }): boolean;
+export function wordsOf(host?: Element | null): Map<Element, number>;
+export function inksFor(before: Map<Element, number>, host?: Element | null): string;
 export function inkOf(color: string): number[] | null;

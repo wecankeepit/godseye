@@ -179,18 +179,51 @@ function outline({ host = null, words, closed = '', theme = '' } = {}) {
   return lines.join('\n').slice(0, 24000);
 }
 
+/** What is behind a part's letters: the part that has it, and its colors, more than one for a gradient. */
+function groundOf(el) {
+  for (let up = el; up; up = up.parentElement) {
+    const { backgroundColor, backgroundImage } = getComputedStyle(up);
+    const colors = [...(backgroundImage.match(/[\w-]+\([^()]*\)/g) || []), backgroundColor].map((c) => inkOf(c)).filter((c) => c && c[3] > 127);
+    if (colors.length) return { from: up, colors };
+  }
+  return { from: null, colors: [[255, 255, 255]] };
+}
+/** How far an ink stands out from each of these colors, at the least: 1 (not at all) to 21. */
+function apart(ink, colors) {
+  const light = ([r, g, b]) => [r, g, b].reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * ((c / 255 + 0.055) / 1.055) ** 2.4, 0);
+  return Math.min(...colors.map((c) => { const [a, b] = [light(c), light(ink)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }));
+}
 /** How far a part's letters stand out from what is behind them, 1 (not at all) to 21. */
 function contrastOf(el) {
-  const light = ([r, g, b]) => [r, g, b].reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * ((c / 255 + 0.055) / 1.055) ** 2.4, 0);
-  const behind = [];
-  for (let up = el; up && !behind.length; up = up.parentElement) {
-    const { backgroundColor, backgroundImage } = getComputedStyle(up);
-    behind.push(...[...(backgroundImage.match(/[\w-]+\([^()]*\)/g) || []), backgroundColor].map((c) => inkOf(c)).filter((c) => c && c[3] > 127));
-  }
   const ink = inkOf(getComputedStyle(el).color);
   if (!ink) return 21;
-  if (ink[3] < 77) return 1;
-  return Math.min(...(behind.length ? behind : [[255, 255, 255]]).map((c) => { const [a, b] = [light(c), light(ink)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }));
+  return ink[3] < 77 ? 1 : apart(ink, groundOf(el).colors);
+}
+
+/** Every part with words of its own that can be seen, and how far they stand out. `host` is left out. */
+function wordsOf(host = null) {
+  const found = new Map(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node && found.size < 1500; node = walk.nextNode()) {
+    const el = node.parentElement;
+    if (!node.data.trim() || !el || found.has(el) || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) || (host && host.contains(el)) || !el.getClientRects().length) continue;
+    found.set(el, contrastOf(el));
+  }
+  return found;
+}
+const FAINT = 3;
+/** Rules that give letters a readable ink again where a change put a ground behind them that they can't be read on. `before` is wordsOf
+ *  without the change; what was faint then is the page's own business. '' when nothing is wrong. */
+function inksFor(before, host = null) {
+  const name = (el) => `${el.tagName.toLowerCase()}${[...el.classList].slice(0, 4).map((c) => `.${CSS.escape(c)}`).join('')}`;
+  const rules = new Set();
+  for (const [el, now] of wordsOf(host)) {
+    if (now >= FAINT || !(before.get(el) >= FAINT)) continue;
+    const { from, colors } = groundOf(el);
+    const ink = apart([17, 17, 17], colors) >= apart([255, 255, 255], colors) ? '#111' : '#fff';
+    rules.add(`${from && from !== el && from !== document.body && from !== document.documentElement ? `${name(from)} ` : ''}${name(el)}{color:${ink}}`);
+    if (rules.size >= 40) break;
+  }
+  return [...rules].join('\n');
 }
 
 /** How well each element that must stay can be seen and used now: before a change and after it, for `lost`. */
@@ -234,4 +267,4 @@ function lost(before, after, { firm = false, scroll = false } = {}) {
   });
 }
 
-export { CONTROLS, safeRules, lineOf, outline, measure, lost, inkOf };
+export { CONTROLS, safeRules, lineOf, outline, measure, lost, inkOf, wordsOf, inksFor };
