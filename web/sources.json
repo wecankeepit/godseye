@@ -1,9 +1,7 @@
 {
   "/api/celestrak": 7200,
   "/api/launches": 900,
-  "/api/flights/track": 60,
   "/api/flights": 10,
-  "/api/military/track": 60,
   "/api/military": 10,
   "/api/adsbdb": 86400,
   "/api/gnss-integrity": 60,

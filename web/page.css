@@ -41,6 +41,14 @@ body {
   color: inherit;
 }
 
+/* In a low window the readouts at the left give their room to an open layer list. */
+@media (max-height: 1000px) and (min-width: 601px) {
+  body:has(#data-panel:not(.collapsed))
+    :is(.hud-top-left, .hud-bottom-left, .hud-left-edge) {
+    display: none;
+  }
+}
+
 /* Without the voice button in the middle, the two trays share its place. The language button keeps its corner. */
 @media (max-width: 900px) {
   #command-dock {
@@ -67,4 +75,11 @@ body {
   body:has(#data-panel:not(.collapsed)) #right-context-rail {
     display: none;
   }
+}
+
+/* Whose work this is a copy of, under the name: small, and easy to read. */
+:root #title-bar .web-credit {
+  color: rgba(200, 225, 235, 0.75);
+  letter-spacing: 0.04em;
+  text-transform: none;
 }

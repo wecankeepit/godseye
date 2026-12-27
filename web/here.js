@@ -24,6 +24,9 @@ const NOT_SET_UP = {
     retryable: false,
   },
   '/api/tomtom/status': { hasKey: false },
+  // No free source gives the way a flight took before the app first saw it, so it draws the way from there.
+  '/api/flights/track': { path: [] },
+  '/api/military/track': { trace: [] },
 };
 
 const json = (body, status) =>
@@ -38,14 +41,14 @@ globalThis.fetch = async (input, init) => {
     input instanceof Request ? input.url : input,
     location.href,
   );
+  const known = NOT_SET_UP[pathname];
   if (
     origin !== location.origin ||
     !pathname.startsWith('/api/') ||
-    has(pathname)
+    (has(pathname) && !known)
   )
     return reach(input, init);
   init?.signal?.throwIfAborted();
-  const known = NOT_SET_UP[pathname];
   return known
     ? json(known, 200)
     : json({ error: 'Not in the web version' }, 404);

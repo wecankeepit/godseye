@@ -34,10 +34,7 @@ function tidy() {
     }
   }
   close();
-  // On a phone the note goes along with the list, whose height is scarce there.
-  if (innerWidth <= 600) {
-    if (list.lastElementChild !== note) list.append(note);
-  } else if (note.previousElementSibling !== list) list.after(note);
+  if (list.lastElementChild !== note) list.append(note);
 }
 
 function mark(part, on) {
@@ -69,10 +66,16 @@ if (__SITE__.server) {
     server: __SITE__.server,
     room: 'site',
     answers: 'box',
-    protect: ['#cesium-credits', '.web-note', '#loading-screen'],
+    protect: [
+      '#cesiumContainer',
+      '#cesium-credits',
+      '.web-note',
+      '.web-credit',
+      '#loading-screen',
+    ],
     suggestions: [
       'What am I looking at?',
-      'Make the panel titles amber',
+      'Make the panels amber',
       'Where does the flight data come from?',
     ],
   });

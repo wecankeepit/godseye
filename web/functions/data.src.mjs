@@ -16,7 +16,6 @@ const AGENT = 'godseye-web/1.0 (+https://wecankeepit.org)';
 const HOSTS = [
   'celestrak.org',
   'api.adsb.lol',
-  'adsb.lol',
   'api.adsbdb.com',
   'll.thespacedevs.com',
   'nowcoast.noaa.gov',
@@ -94,43 +93,8 @@ for (const provider of [
   terrainHeightsProxy(),
 ])
   provider.configureServer({ middlewares });
-routes.push({ path: '/api/flights/track', handler: flightTrack });
-// The longest path first, as /api/flights/track would else be read as /api/flights.
+// The longest path first.
 routes.sort((a, b) => b.path.length - a.path.length);
-
-/**
- * A flight's way so far, which the app asks of OpenSky. Here it comes from adsb.lol, in the shape the app expects. Without
- * one the app draws the way from when it first saw the flight.
- */
-async function flightTrack(req, res) {
-  const hex = String(
-    new URL(req.url, 'http://localhost').searchParams.get('icao24') || '',
-  ).toLowerCase();
-  if (!/^[0-9a-f]{6}$/.test(hex))
-    return refuse(res, 400, 'icao24 must be a 6-char hex string');
-  let path = [];
-  try {
-    const found = await fetch(
-      `https://adsb.lol/data/traces/${hex.slice(-2)}/trace_full_${hex}.json`,
-      { signal: AbortSignal.timeout(10_000) },
-    );
-    if (found.ok) {
-      const { timestamp, trace } = await found.json();
-      path = trace.map(([after, lat, lon, feet, , course]) => [
-        timestamp + after,
-        lat,
-        lon,
-        typeof feet === 'number' ? feet * 0.3048 : null,
-        course ?? null,
-        feet === 'ground',
-      ]);
-    }
-  } catch (error) {
-    console.warn('[data] no track', error?.message);
-  }
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ path }));
-}
 
 /** Only a good answer is kept, and only by the web host: the browser asks again as the app decides. */
 function keep(res, seconds) {

@@ -128,6 +128,14 @@ async function answerTurn(turn, ask) {
                 return { tell };
             }
             // Told once, then the next model has its turn: the visitor would look for a change that isn't there.
+            // The same for what it says it found: it was not looked up, or the address is of its own making.
+            if (web && web.unfounded && answer.say && !answer.read.length && !answer.changes) {
+                const seen = [opened, turn.instructions, ...turn.messages.map((m) => m.content), ...(turn.context || []).map((c) => c[1])];
+                const flaw = web.unfounded(answer.say, seen, outside);
+                if (flaw && !again && (mayRead || outside)) return { tell: flaw.problem };
+                if (flaw && !flaw.away && !outside) throw new Error("it names a source that was never looked up");
+                if (flaw) answer.say = web.without(answer.say, seen);
+            }
             const empty = !answer.read.length && !answer.changes && CHANGING.test(asked) && CLAIMS.test(answer.say) && !/\balready\b/i.test(answer.say);
             if (empty && again) throw new Error("it says that it changed something and sent no change");
             if (empty) return { tell: "It says that something was changed, and there is no change in it. Put the change in the same object, or say that nothing was changed." };

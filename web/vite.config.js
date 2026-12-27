@@ -64,17 +64,22 @@ function webPage() {
   };
 }
 
-/** The app's own name is another project's. The note in the layer list says where this copy comes from. */
+/** The app's own name is another project's. The line below it says where this copy comes from. */
 function ownName() {
   return {
     name: 'own-name',
     transformIndexHtml: {
       order: 'post',
       handler: (html) =>
-        html.replaceAll(
-          'GOD\'S EYE <span class="title-accent">VIEW</span>',
-          'GODS<span class="title-accent">EYE</span>',
-        ),
+        html
+          .replaceAll(
+            'GOD\'S EYE <span class="title-accent">VIEW</span>',
+            'GODS<span class="title-accent">EYE</span>',
+          )
+          .replace(
+            '<p class="subtitle" data-i18n>NO PLACE LEFT BEHIND</p>',
+            '<p class="subtitle web-credit">A copy of God\u2019s Eye View by Bilawal Sidhu</p>',
+          ),
     },
   };
 }
