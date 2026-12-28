@@ -83,3 +83,17 @@ body {
   letter-spacing: 0.04em;
   text-transform: none;
 }
+
+/* In the open list of data layers the small letters say where each layer comes from and how fresh it is: no smaller than 11px. */
+#data-panel#data-panel:not(.collapsed)
+  :is(
+    .panel-title,
+    .data-layer-group-heading,
+    .data-toggle-meta,
+    .data-toggle-chip,
+    .data-toggle-legend-item,
+    .data-toggle-controls-info
+  ) {
+  font-size: 11px;
+  line-height: 1.45;
+}
