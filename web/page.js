@@ -68,7 +68,7 @@ if (__SITE__.server) {
     room: 'site',
     answers: 'box',
     // Bloomwinnow answers only sites it knows.
-    ...(__SITE__.bloomwinnow ? { gateway: BLOOMWINNOW } : {}),
+    ...(__SITE__.bloomwinnow ? { gateway: BLOOMWINNOW, tab: BLOOMWINNOW.tab } : {}),
     protect: [
       '#cesiumContainer',
       '#cesium-credits',

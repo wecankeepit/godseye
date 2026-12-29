@@ -97,3 +97,27 @@ body {
   font-size: 11px;
   line-height: 1.45;
 }
+
+/* On a phone that list lies over the satellite picture: letters to read, switches a finger can hit, and a ground that hides the map. */
+@media (max-width: 600px) {
+  #data-panel#data-panel:not(.collapsed) {
+    background: rgba(6, 14, 20, 0.94);
+  }
+  #data-panel#data-panel:not(.collapsed)
+    :is(
+      .panel-title,
+      .data-layer-group-heading,
+      .data-toggle-name,
+      .data-toggle-label,
+      .data-toggle-meta,
+      .data-toggle-chip,
+      .data-toggle-legend-item,
+      .data-toggle-controls-info
+    ) {
+    font-size: 12px;
+  }
+  #data-panel#data-panel:not(.collapsed) button {
+    min-width: 40px;
+    min-height: 36px;
+  }
+}
