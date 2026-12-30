@@ -50,6 +50,9 @@ document.addEventListener('click', (event) => {
   document.getElementById('reset-globe-view')?.click();
 });
 
+// Where the page's main thing is, for a screen reader or an agent.
+document.getElementById('cesiumContainer')?.setAttribute('role', 'main');
+
 let waiting = false;
 new MutationObserver(() => {
   if (waiting) return;
