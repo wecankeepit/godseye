@@ -1,4 +1,5 @@
 /** Builds the web version: the page into web/dist, the data function into web/functions/data.mjs. */
+import { execFileSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build as buildPage } from 'vite';
@@ -20,3 +21,14 @@ await bundle({
   logLevel: 'warning',
 });
 await buildPage({ configFile: here('vite.config.js') });
+// How the site came to be, for the question marks beside its parts.
+execFileSync(
+  process.execPath,
+  [
+    here('functions/wikiware/story.js'),
+    here('../annotations.json'),
+    here('story.parts.json'),
+    here('dist/story.json'),
+  ],
+  { stdio: 'inherit' },
+);

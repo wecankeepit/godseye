@@ -1,0 +1,547 @@
+[
+ {
+  "id": "a001",
+  "date": "2026-10-12",
+  "subject": "human",
+  "text": "The human comes across God’s Eye View, a globe in the browser that shows public data from all over the world. They learn that its author, Bilawal Sidhu, has made the code open, and have it copied and started on their own computer. That is where this site begins.",
+  "about": [
+   {
+    "part": "origin"
+   },
+   {
+    "part": "title"
+   },
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a002",
+  "date": "2026-10-12",
+  "subject": "human",
+  "text": "Much of what can be seen here was already part of the original and was never asked for here. This is true of the aircraft and satellites, of the weather, of the view from the cockpit, of the visual styles and of the panel called Context at the right.",
+  "about": [
+   {
+    "part": "origin"
+   },
+   {
+    "part": "flights"
+   },
+   {
+    "part": "weather"
+   },
+   {
+    "part": "cockpit"
+   },
+   {
+    "part": "looks"
+   },
+   {
+    "part": "context"
+   }
+  ]
+ },
+ {
+  "id": "a003",
+  "date": "2026-10-12",
+  "subject": "human",
+  "text": "The first question about the content is where the photographs and videos taken at a place are to be found. That wish stays with the project for weeks. Cameras can only be seen in the version for one’s own computer, however.",
+  "about": [
+   {
+    "part": "cameras"
+   },
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a004",
+  "date": "2026-10-12",
+  "subject": "human",
+  "text": "The search for places doesn’t work at first in the copy. It is one of the first things to be repaired.",
+  "about": [
+   {
+    "part": "places"
+   }
+  ]
+ },
+ {
+  "id": "a005",
+  "date": "2026-10-13",
+  "subject": "human",
+  "text": "The pictures from the traffic cameras are too small for the human.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a006",
+  "date": "2026-10-14",
+  "subject": "human",
+  "text": "The copy goes its own way, as a hobby. Even so it should stay close enough to the original that improvements made there can be taken over later.",
+  "about": [
+   {
+    "part": "origin"
+   }
+  ]
+ },
+ {
+  "id": "a007",
+  "date": "2026-10-14",
+  "subject": "human",
+  "text": "Traffic isn’t what interests the human most. Many people point a camera at something worth seeing and share the picture on purpose, for instance at the nest of a falcon. Such cameras from everywhere are to be gathered in one layer.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a008",
+  "date": "2026-10-14",
+  "subject": "human",
+  "text": "Does a camera need an open data feed to be shown? Or is it enough if its picture can be watched in a browser? The human asks because most of the interesting ones offer nothing but a web page.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a009",
+  "date": "2026-10-14",
+  "subject": "human",
+  "text": "What is live belongs in the layer that is there already. Recorded videos are to have one of their own. Some of them state where they were taken. With others one would have to work out from what is said in them which place they are about, and that is harder.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a010",
+  "date": "2026-10-16",
+  "subject": "human",
+  "text": "The cameras are to be loaded around the point at which one is looking.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a011",
+  "date": "2026-10-16",
+  "subject": "human",
+  "text": "In the list of cameras the nearest one should come first. Typing a few letters should be enough to find one by name.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a012",
+  "date": "2026-10-16",
+  "subject": "human",
+  "text": "Some buildings can be explored from the inside through street-level pictures. The human would like to see on the globe where this is possible.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a013",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "A camera is only accepted if it really stands where the globe shows it. Otherwise dozens of them would pile up in the middle of a city, just because nobody knew any better. If a camera moves later on, that does no harm, as long as its starting point is right.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a014",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "Collections often only pass on what is running elsewhere. The human wants to go back to the source each time, so that the picture can be watched on the globe itself.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a015",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "The globe is to get more backgrounds. The human thinks of entirely white or black ones, on which the data stand out alone, and of maps that are famous for their beauty.",
+  "about": [
+   {
+    "part": "display"
+   },
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a016",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "All the maps share the same system of coordinates, like the lines on squared paper. It should be possible to make these lines visible.",
+  "about": [
+   {
+    "part": "layers"
+   },
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a017",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "Plain maps in which each country is a single area are added too. None of the new backgrounds should require a key.",
+  "about": [
+   {
+    "part": "display"
+   },
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a018",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "No flat picture of the earth is free of distortion. The human asks if there is a map that makes this as plain as possible, instead of hiding it.",
+  "about": [
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a019",
+  "date": "2026-10-17",
+  "subject": "human",
+  "text": "How much has been written about a region in the great online encyclopedia? The human wants to see this on the globe, and more finely the closer one comes. This layer needs a large index of its own, and so it isn’t in the web version.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a020",
+  "date": "2026-10-18",
+  "subject": "human",
+  "text": "On white the borders look different from those on black. The human expects one to be the exact reverse of the other.",
+  "about": [
+   {
+    "part": "display"
+   }
+  ]
+ },
+ {
+  "id": "a021",
+  "date": "2026-10-18",
+  "subject": "human",
+  "text": "Whoever approaches the earth sees more and more detail, and that is what makes such a globe attractive. The human wants the added data to behave in this way as well, with several levels between the coarsest and the finest.",
+  "about": [
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a022",
+  "date": "2026-10-18",
+  "subject": "human",
+  "text": "The button for north turns the map upright again. If it is pressed once more, south should now be at the top. The human doesn’t want the program to act as if there were only one right way to hold the world.",
+  "about": [
+   {
+    "part": "top-actions"
+   }
+  ]
+ },
+ {
+  "id": "a023",
+  "date": "2026-10-18",
+  "subject": "human",
+  "text": "Rivers are to be added, for the whole world and from the best source there is. They too are only found in the version for one’s own computer.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a024",
+  "date": "2026-10-19",
+  "subject": "human",
+  "text": "The same goes for the shape of the land. The human wants to use the finest measurements that are available for free, and these differ from country to country.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a025",
+  "date": "2026-10-19",
+  "subject": "human",
+  "text": "Height could be shown with something other than color, the human thinks. They imagine toy bricks that pile up as high as the land is, and it should look pretty as well.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a026",
+  "date": "2026-10-21",
+  "subject": "human",
+  "text": "Some points on the globe carry their names and others don’t, and the human can’t see why. A switch above the layers should be able to turn all the names on or off.",
+  "about": [
+   {
+    "part": "layers"
+   }
+  ]
+ },
+ {
+  "id": "a027",
+  "date": "2026-10-21",
+  "subject": "human",
+  "text": "The shading by the number of articles was a mistake after all, the human finds. Every article belongs to an exact spot, and so each should simply be a dot, all over the world.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a028",
+  "date": "2026-10-21",
+  "subject": "human",
+  "text": "Where a layer uses colors for numbers, one should be able to choose among several color scales. It matters even more to set by hand where the scale begins and where it ends, for only then do small differences become visible.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a029",
+  "date": "2026-10-23",
+  "subject": "human",
+  "text": "A search for a city and one for a single address bring the view to very different heights. The human wants to know by what rule the globe decides this.",
+  "about": [
+   {
+    "part": "places"
+   }
+  ]
+ },
+ {
+  "id": "a030",
+  "date": "2026-10-23",
+  "subject": "human",
+  "text": "On an empty background one could place single pieces of the lifelike city model, cut out as if with a cookie cutter. Everything around them stays blank, and the other layers show where the piece belongs.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a031",
+  "date": "2026-10-23",
+  "subject": "human",
+  "text": "A film about the empires of world history leads to another layer. One chooses a year and sees the borders of that time. Since there were a great many states, a selection has to be made, or else nobody would find their way.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a032",
+  "date": "2026-10-26",
+  "subject": "human",
+  "text": "The original opens above a city that its author chose. The human has the copy begin somewhere else.",
+  "about": [
+   {
+    "part": "first-view"
+   }
+  ]
+ },
+ {
+  "id": "a033",
+  "date": "2026-10-26",
+  "subject": "human",
+  "text": "Some backgrounds cover the layers and others let them through. The human asks for the reason.",
+  "about": [
+   {
+    "part": "globe"
+   }
+  ]
+ },
+ {
+  "id": "a034",
+  "date": "2026-10-27",
+  "subject": "human",
+  "text": "From above, mountains look flatter than they feel when one stands before them. The human wants a view that is truer to this experience, and sees a model for it in computer games built out of cubes.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a035",
+  "date": "2026-10-27",
+  "subject": "human",
+  "text": "There are numbers in all four corners of the screen, and the human has paid no attention to them so far. Now they want those that describe one’s own position and direction to be open to change. One clicks on a number and types another.",
+  "about": [
+   {
+    "part": "display"
+   }
+  ]
+ },
+ {
+  "id": "a036",
+  "date": "2026-10-27",
+  "subject": "human",
+  "text": "A number should never look more exact than it is. How many digits are shown depends on the height from which one is looking and on how well the ground was measured.",
+  "about": [
+   {
+    "part": "display"
+   }
+  ]
+ },
+ {
+  "id": "a037",
+  "date": "2026-10-27",
+  "subject": "human",
+  "text": "Whatever among these numbers was only there for show is to be removed. If the pointer rests on one of the others, a short note explains it.",
+  "about": [
+   {
+    "part": "display"
+   }
+  ]
+ },
+ {
+  "id": "a038",
+  "date": "2026-10-27",
+  "subject": "human",
+  "text": "The world of cubes isn’t meant for playing. The human only wants to walk about in it and explore, and each cube should have a fixed place on the real earth.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a039",
+  "date": "2026-10-28",
+  "subject": "human",
+  "text": "Whole continents should also be shown in cubes, larger ones then. And moving about should be as quick as on the ordinary globe. As long as it stutters, the human sees the idea as unfinished.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a040",
+  "date": "2026-11-11",
+  "subject": "human",
+  "text": "One half of the earth is always hidden. A new panel beside the others is therefore to show the data as nested rectangles, for example countries and their regions, each as large as its area.",
+  "about": [
+   {
+    "part": "context"
+   }
+  ]
+ },
+ {
+  "id": "a041",
+  "date": "2026-11-11",
+  "subject": "human",
+  "text": "For each quantity in this panel some useful ways of dividing it should already be prepared. One picks from a list and doesn’t have to put everything together oneself.",
+  "about": [
+   {
+    "part": "context"
+   }
+  ]
+ },
+ {
+  "id": "a042",
+  "date": "2026-11-17",
+  "subject": "human",
+  "text": "In the panel for recorded videos two lists can be scrolled separately, and that confuses the human. A double click on a marker also moves the view unexpectedly.",
+  "about": [
+   {
+    "part": "cameras"
+   }
+  ]
+ },
+ {
+  "id": "a043",
+  "date": "2026-11-21",
+  "subject": "human",
+  "text": "Rivers run across the globe as lines, and walking routes could do the same. The human has the best open collections brought together for this, so that as much of the world as possible is covered.",
+  "about": [
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a044",
+  "date": "2026-11-25",
+  "subject": "human",
+  "text": "The human prefers to build in private at first. Later, a snapshot of the code without anything personal is put where everyone can see it.",
+  "about": [
+   {
+    "part": "origin"
+   },
+   {
+    "part": "web-version"
+   }
+  ]
+ },
+ {
+  "id": "a045",
+  "date": "2026-12-26",
+  "subject": "human",
+  "text": "The program was made for one’s own computer. Now a version is to come about that anyone can open on the web, with a line at the bottom for questions and wishes.",
+  "about": [
+   {
+    "part": "web-version"
+   },
+   {
+    "part": "prompt-box"
+   }
+  ]
+ },
+ {
+  "id": "a046",
+  "date": "2026-12-28",
+  "subject": "human",
+  "text": "The paths of the satellites change a little all the time. For the web version they are therefore renewed once a day.",
+  "about": [
+   {
+    "part": "satellites"
+   }
+  ]
+ }
+]

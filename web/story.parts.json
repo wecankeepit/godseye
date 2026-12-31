@@ -1,0 +1,22 @@
+{
+  "parts": {
+    "title": { "at": "#title-bar h1", "side": "after", "name": "godseye", "whole": true },
+    "prompt-box": { "at": "wikiware-box .spot", "side": "after", "name": "the box at the bottom", "control": true, "corner": false },
+    "globe": { "at": "#cesiumContainer", "name": "the globe" },
+    "layers": { "at": "#data-panel", "name": "the layers" },
+    "looks": { "at": "#control-panel", "name": "the looks" },
+    "places": { "at": "#location-bar", "side": "before", "name": "the places" },
+    "display": { "at": "#pp-toggles", "name": "the display" },
+    "top-actions": { "at": "#top-center-actions", "name": "the buttons at the top" },
+    "first-view": { "at": "#first-run-launcher", "name": "the first view" },
+    "web-version": { "at": ".web-note", "side": "after", "name": "the web version" },
+    "origin": { "at": ".web-credit", "side": "after", "name": "where it comes from" },
+    "context": { "at": "#right-context-rail", "name": "the panel at the right" },
+    "cockpit": { "name": "the view from the cockpit" },
+    "flights": { "name": "the flights" },
+    "satellites": { "name": "the satellites" },
+    "weather": { "name": "the weather" },
+    "cameras": { "name": "the cameras" },
+    "cost": { "name": "what it costs" }
+  }
+}

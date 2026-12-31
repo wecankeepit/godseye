@@ -70,6 +70,7 @@ if (__SITE__.server) {
     server: __SITE__.server,
     room: 'site',
     answers: 'box',
+    story: '/story.json',
     // Bloomwinnow answers only sites it knows.
     ...(__SITE__.bloomwinnow ? { gateway: BLOOMWINNOW, tab: BLOOMWINNOW.tab } : {}),
     protect: [

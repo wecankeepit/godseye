@@ -121,3 +121,10 @@ body {
     min-height: 36px;
   }
 }
+
+/* The question marks look for these words under the pointer, and the bar they stand in lets it through. */
+#title-bar h1,
+.web-note,
+.web-credit {
+  pointer-events: auto;
+}
